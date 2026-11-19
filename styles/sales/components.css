@@ -1,0 +1,417 @@
+/* ==========================================================================
+   Caja — componentes. Todo es grande, táctil y reconocible sin leer.
+   ========================================================================== */
+
+/* ── Botones ─────────────────────────────────────────────────────────────── */
+
+.round-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--ring);
+  transition: transform var(--duration-fast);
+}
+
+.round-btn:active {
+  transform: scale(0.92);
+}
+
+.round-btn .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 2.25;
+}
+
+.round-btn--quiet {
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-muted);
+}
+
+.big-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-lg);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  transition: transform var(--duration-fast), opacity var(--duration-fast);
+}
+
+.big-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.big-btn:disabled {
+  opacity: 0.3;
+}
+
+.big-btn .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  stroke-width: 3;
+}
+
+.big-btn__emoji {
+  font-family: var(--font-emoji);
+  font-size: 2rem;
+}
+
+.big-btn--primary {
+  background: var(--color-success);
+  color: var(--color-on-strong);
+}
+
+.big-btn--ghost {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.big-btn--square {
+  width: var(--touch-lg);
+  padding: 0;
+}
+
+/* ── Imagen de producto: tamaños de la caja ─────────────────────────────── */
+
+.product-image--sm { width: 44px; height: 44px; font-size: 2rem; border-radius: var(--radius-md); }
+.product-image--lg { width: 100%; aspect-ratio: 1; font-size: clamp(3.5rem, 15vw, 5.5rem); border-radius: var(--radius-md); }
+
+/* ── Tarjeta de producto para vender ────────────────────────────────────── */
+
+.sale-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+  /* Espacio para que la barra del carrito no tape la última fila. */
+  padding-bottom: 200px;
+}
+
+.sale-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--ring);
+  transition: transform var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.sale-card:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.sale-card:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.sale-card.is-shaking {
+  animation: shake 300ms;
+  box-shadow: 0 0 0 2px var(--color-danger);
+}
+
+.sale-card__media {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.sale-card__count {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: var(--color-on-strong);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  box-shadow: 0 0 0 4px var(--color-surface);
+  animation: pop var(--duration-base) var(--ease-spring);
+}
+
+.sale-card__price {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Barra del carrito ───────────────────────────────────────────────────── */
+
+.cart-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-3);
+  width: min(var(--pos-max), 100%);
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+  animation: rise var(--duration-base) var(--ease-out);
+}
+
+.cart-bar__items {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cart-bar__footer {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(120px, 30%);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cart-bar__total {
+  min-height: var(--touch-lg);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.cart-chip--static {
+  background: var(--color-surface);
+  box-shadow: var(--ring);
+}
+
+/* ── Cobro ───────────────────────────────────────────────────────────────── */
+
+.checkout {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.checkout__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.amounts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.amount,
+.amount__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 84px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--ring);
+  text-align: left;
+}
+
+.amount--received {
+  padding: 0 var(--space-3) 0 0;
+}
+
+.amount__main {
+  flex: 1;
+  background: none;
+  box-shadow: none;
+}
+
+.amount__emoji {
+  font-family: var(--font-emoji);
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.amount__value {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount--result[data-variant="change"] {
+  background: var(--color-success-soft);
+  box-shadow: 0 0 0 2px var(--color-success);
+  color: var(--color-success);
+}
+
+.amount--result[data-variant="missing"] {
+  background: var(--color-danger-soft);
+  box-shadow: 0 0 0 2px var(--color-danger);
+  color: var(--color-danger);
+}
+
+.checkout__actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+}
+
+/* ── Billetes y monedas ──────────────────────────────────────────────────── */
+
+.money-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.money {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--duration-fast);
+}
+
+.money:active {
+  transform: scale(0.94);
+}
+
+.money--bill {
+  background: var(--bill-color);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.18);
+}
+
+.money--coin {
+  justify-self: center;
+  width: 72px;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle at 35% 30%, #f4f4f5, var(--coin-color));
+  color: #18181b;
+  text-shadow: none;
+  font-size: var(--text-sm);
+}
+
+/* Colores aproximados de los billetes colombianos, para reconocerlos sin leer. */
+.money--100000 { --bill-color: #3f8f5a; }
+.money--50000  { --bill-color: #8b4a9c; }
+.money--20000  { --bill-color: #d9792b; }
+.money--10000  { --bill-color: #c2414b; }
+.money--5000   { --bill-color: #8a6a3f; }
+.money--2000   { --bill-color: #2f8fa6; }
+.money--1000   { --coin-color: #c9a227; }
+.money--500    { --coin-color: #b8a23a; }
+.money--200    { --coin-color: #a1a1aa; }
+
+/* ── Estado vacío ────────────────────────────────────────────────────────── */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-10) var(--space-4);
+}
+
+.empty__emoji {
+  font-family: var(--font-emoji);
+  font-size: 5rem;
+  line-height: 1;
+}
+
+.empty__text {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+/* ── Confirmación a pantalla completa ────────────────────────────────────── */
+
+.feedback {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: var(--color-overlay);
+  backdrop-filter: blur(4px);
+}
+
+.feedback__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  min-width: 240px;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: pop var(--duration-base) var(--ease-spring);
+}
+
+.feedback__icon {
+  font-family: var(--font-emoji);
+  font-size: 6rem;
+  line-height: 1;
+}
+
+.feedback__text {
+  max-width: 18ch;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.feedback[data-variant="success"] .feedback__text {
+  color: var(--color-success);
+}
+
+.feedback[data-variant="error"] .feedback__text {
+  font-size: var(--text-lg);
+  color: var(--color-danger);
+}
+
+/* ── Animaciones ─────────────────────────────────────────────────────────── */
+
+@keyframes pop {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
+@keyframes rise {
+  from { transform: translate(-50%, 24px); opacity: 0; }
+}
+
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}

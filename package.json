@@ -1,0 +1,15 @@
+{
+  "name": "app-inventario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Punto de venta local con inventario, permisos y respaldo en OneDrive.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

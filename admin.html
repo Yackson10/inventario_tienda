@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Administración del inventario: productos, stock, movimientos y ventas.">
+  <title>Administración</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+
+  <link rel="stylesheet" href="styles/shared/tokens.css">
+  <link rel="stylesheet" href="styles/shared/base.css">
+  <link rel="stylesheet" href="styles/admin/layout.css">
+  <link rel="stylesheet" href="styles/admin/components.css">
+  <link rel="stylesheet" href="styles/admin/views.css">
+
+  <script type="module" src="src/main-admin.js"></script>
+</head>
+<body>
+  <!-- Sprite de íconos (estilo Lucide). Uso: <svg class="icon"><use href="#icon-nombre"/></svg> -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="icon-package" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="icon-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="icon-arrow-down-left" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+    <symbol id="icon-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="icon-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="icon-notebook" viewBox="0 0 24 24"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/></symbol>
+    <symbol id="icon-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></symbol>
+    <symbol id="icon-trending-down" viewBox="0 0 24 24"><path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <!-- ── Barra lateral ─────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <a class="brand" href="#/panel">
+        <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="#icon-package"/></svg></span>
+        <span class="brand__name">Inventario</span>
+      </a>
+
+      <nav class="nav" aria-label="Principal">
+        <a class="nav__link" href="#/panel" data-nav="panel">
+          <svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg><span>Panel</span>
+        </a>
+        <a class="nav__link" href="#/productos" data-nav="productos">
+          <svg class="icon" aria-hidden="true"><use href="#icon-package"/></svg><span>Productos</span>
+        </a>
+        <a class="nav__link" href="#/fiados" data-nav="fiados">
+          <svg class="icon" aria-hidden="true"><use href="#icon-notebook"/></svg><span>Fiados</span>
+        </a>
+        <a class="nav__link" href="#/movimientos" data-nav="movimientos">
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left-right"/></svg><span>Movimientos</span>
+        </a>
+        <a class="nav__link" href="#/reportes" data-nav="reportes">
+          <svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg><span>Reportes</span>
+        </a>
+        <a class="nav__link" href="#/usuarios" data-nav="usuarios">
+          <svg class="icon" aria-hidden="true"><use href="#icon-user-plus"/></svg><span>Usuarios</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <a class="nav__link" href="index.html">
+          <svg class="icon" aria-hidden="true"><use href="#icon-cart"/></svg><span>Abrir caja</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ── Contenido ─────────────────────────────────────────────────────── -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar__heading">
+          <button type="button" class="btn btn--secondary btn--sm" data-action="back" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+            <span>Volver</span>
+          </button>
+          <h1 class="topbar__title" data-role="page-title">Panel</h1>
+        </div>
+        <div class="topbar__actions">
+          <span class="backup-status" data-role="backup-status" role="status"></span>
+          <button type="button" class="search-trigger" data-action="search">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+            <span class="search-trigger__label">Buscar productos…</span>
+            <kbd class="kbd">Ctrl K</kbd>
+          </button>
+          <button type="button" class="btn btn--primary" data-action="new-product">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+            <span>Nuevo producto</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--sm" data-action="logout">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Vista: Panel -->
+        <section data-view="panel" aria-labelledby="dashboard-heading" hidden>
+          <h2 id="dashboard-heading" class="visually-hidden">Resumen</h2>
+
+          <div class="stats">
+            <article class="stat stat--highlight">
+              <div class="stat__header"><p class="stat__label">Ventas de hoy</p><svg class="icon" aria-hidden="true"><use href="#icon-receipt"/></svg></div>
+              <p class="stat__value" data-stat="salesToday">$ 0</p>
+              <p class="stat__hint" data-stat="salesCount">0 ventas</p>
+            </article>
+            <article class="stat">
+              <div class="stat__header"><p class="stat__label">Valor del inventario</p><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg></div>
+              <p class="stat__value" data-stat="inventoryValue">$ 0</p>
+              <p class="stat__hint">a precio de costo</p>
+            </article>
+            <a class="stat stat--link" href="#/fiados">
+              <div class="stat__header"><p class="stat__label">Fiado por cobrar</p><svg class="icon" aria-hidden="true"><use href="#icon-notebook"/></svg></div>
+              <p class="stat__value" data-stat="outstanding">$ 0</p>
+              <p class="stat__hint" data-stat="debtorsCount">0 clientes</p>
+            </a>
+            <article class="stat">
+              <div class="stat__header"><p class="stat__label">Productos</p><svg class="icon" aria-hidden="true"><use href="#icon-package"/></svg></div>
+              <p class="stat__value" data-stat="productCount">0</p>
+              <p class="stat__hint" data-stat="totalUnits">0 unidades</p>
+            </article>
+            <article class="stat" data-stat-card="lowStockCount">
+              <div class="stat__header"><p class="stat__label">Stock bajo</p><svg class="icon" aria-hidden="true"><use href="#icon-alert"/></svg></div>
+              <p class="stat__value" data-stat="lowStockCount">0</p>
+              <p class="stat__hint">productos por reponer</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="card" aria-labelledby="low-stock-heading">
+              <header class="card__header">
+                <div>
+                  <h3 id="low-stock-heading" class="card__title">Requieren reposición</h3>
+                  <p class="card__subtitle">En o por debajo de su mínimo</p>
+                </div>
+                <a class="link" href="#/productos">Ver todos</a>
+              </header>
+              <ul class="list" data-role="low-stock-list"></ul>
+              <p class="card__empty" data-role="low-stock-empty">Todo en orden. Ningún producto está por debajo de su mínimo.</p>
+            </section>
+
+            <section class="card" aria-labelledby="category-heading">
+              <header class="card__header">
+                <div>
+                  <h3 id="category-heading" class="card__title">Valor por categoría</h3>
+                  <p class="card__subtitle">A precio de costo</p>
+                </div>
+              </header>
+              <ol class="bar-chart" data-role="category-chart"></ol>
+              <p class="card__empty" data-role="category-empty">Agrega productos para ver la distribución.</p>
+            </section>
+
+            <section class="card card--wide" aria-labelledby="activity-heading">
+              <header class="card__header">
+                <div>
+                  <h3 id="activity-heading" class="card__title">Actividad reciente</h3>
+                  <p class="card__subtitle">Ventas, entradas y salidas</p>
+                </div>
+                <a class="link" href="#/movimientos">Ver historial</a>
+              </header>
+              <ul class="activity-list" data-role="activity-list"></ul>
+              <p class="card__empty" data-role="activity-empty">Aún no hay movimientos registrados.</p>
+            </section>
+          </div>
+        </section>
+
+        <!-- Vista: Productos -->
+        <section data-view="productos" aria-labelledby="products-heading" hidden>
+          <h2 id="products-heading" class="visually-hidden">Catálogo de productos</h2>
+
+          <div class="card card--flush">
+            <form class="toolbar" data-role="filters" role="search">
+              <label class="search-field">
+                <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+                <span class="visually-hidden">Buscar</span>
+                <input type="search" name="query" class="input input--bare" placeholder="Buscar por nombre o código" autocomplete="off">
+              </label>
+              <select name="category" class="input select" aria-label="Filtrar por categoría">
+                <option value="">Todas las categorías</option>
+              </select>
+              <fieldset class="segmented">
+                <legend class="visually-hidden">Estado de stock</legend>
+                <label class="segmented__option"><input type="radio" name="stock" value="all" checked><span>Todos</span></label>
+                <label class="segmented__option"><input type="radio" name="stock" value="low"><span>Stock bajo</span></label>
+              </fieldset>
+              <p class="toolbar__count" data-role="count" aria-live="polite"></p>
+            </form>
+
+            <div class="table-scroll">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col" class="num">Precio</th>
+                    <th scope="col" class="num">Costo</th>
+                    <th scope="col" class="num">Stock</th>
+                    <th scope="col" class="num">Valor</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state" data-role="empty" data-variant="empty" hidden>
+              <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="#icon-inbox"/></svg></span>
+              <div data-when="empty">
+                <p class="empty-state__title">El inventario está vacío</p>
+                <p class="empty-state__text">Crea el primer producto para que aparezca en la caja.</p>
+                <button type="button" class="btn btn--primary" data-action="create">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Nuevo producto
+                </button>
+              </div>
+              <div data-when="filtered">
+                <p class="empty-state__title">Sin resultados</p>
+                <p class="empty-state__text">Ningún producto coincide con los filtros aplicados.</p>
+                <button type="button" class="btn btn--secondary" data-action="clear-filters">Limpiar filtros</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vista: Fiados -->
+        <section data-view="fiados" aria-labelledby="credit-heading" hidden>
+          <h2 id="credit-heading" class="visually-hidden">Fiados</h2>
+
+          <div class="stats stats--two">
+            <article class="stat stat--credit">
+              <div class="stat__header"><p class="stat__label">Por cobrar</p><svg class="icon" aria-hidden="true"><use href="#icon-notebook"/></svg></div>
+              <p class="stat__value" data-stat="outstanding">$ 0</p>
+              <p class="stat__hint">total que deben los clientes</p>
+            </article>
+            <article class="stat">
+              <div class="stat__header"><p class="stat__label">Clientes con deuda</p><svg class="icon" aria-hidden="true"><use href="#icon-user-plus"/></svg></div>
+              <p class="stat__value" data-stat="debtors">0</p>
+              <p class="stat__hint">con saldo pendiente</p>
+            </article>
+          </div>
+
+          <div class="card card--flush">
+            <form class="toolbar" data-role="filters" role="search">
+              <label class="search-field">
+                <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+                <span class="visually-hidden">Buscar cliente</span>
+                <input type="search" name="query" class="input input--bare" placeholder="Buscar por nombre o teléfono" autocomplete="off">
+              </label>
+              <fieldset class="segmented">
+                <legend class="visually-hidden">Mostrar</legend>
+                <label class="segmented__option"><input type="radio" name="show" value="debtors" checked><span>Con deuda</span></label>
+                <label class="segmented__option"><input type="radio" name="show" value="all"><span>Todos</span></label>
+              </fieldset>
+              <button type="button" class="btn btn--secondary btn--sm toolbar__end" data-action="new-customer">
+                <svg class="icon" aria-hidden="true"><use href="#icon-user-plus"/></svg>Nuevo cliente
+              </button>
+            </form>
+
+            <div class="table-scroll">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Cliente</th>
+                    <th scope="col" class="num">Debe</th>
+                    <th scope="col">Último movimiento</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state" data-role="empty" data-variant="empty" hidden>
+              <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="#icon-notebook"/></svg></span>
+              <div data-when="no-debt">
+                <p class="empty-state__title">Nadie debe</p>
+                <p class="empty-state__text">Cuando se fíe desde la caja, los clientes aparecerán aquí.</p>
+              </div>
+              <div data-when="empty">
+                <p class="empty-state__title">Sin clientes</p>
+                <p class="empty-state__text">No hay clientes que coincidan.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vista: Movimientos -->
+        <section data-view="movimientos" aria-labelledby="movements-heading" hidden>
+          <h2 id="movements-heading" class="visually-hidden">Historial de movimientos</h2>
+
+          <div class="card card--flush">
+            <form class="toolbar" data-role="filters">
+              <fieldset class="segmented">
+                <legend class="visually-hidden">Tipo de movimiento</legend>
+                <label class="segmented__option"><input type="radio" name="type" value="" checked><span>Todos</span></label>
+                <label class="segmented__option"><input type="radio" name="type" value="IN"><span>Entradas</span></label>
+                <label class="segmented__option"><input type="radio" name="type" value="OUT"><span>Salidas y ventas</span></label>
+              </fieldset>
+              <p class="toolbar__count" data-role="count" aria-live="polite"></p>
+            </form>
+
+            <div class="table-scroll">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col" class="num">Cantidad</th>
+                    <th scope="col">Motivo</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state" data-role="empty" hidden>
+              <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left-right"/></svg></span>
+              <p class="empty-state__title">Sin movimientos</p>
+              <p class="empty-state__text">Las ventas, entradas y salidas aparecerán aquí.</p>
+            </div>
+          </div>
+        </section>
+        <!-- Vista: Reportes -->
+        <section data-view="reportes" aria-labelledby="reports-heading" hidden>
+          <h2 id="reports-heading" class="visually-hidden">Reporte de ventas</h2>
+
+          <div class="report-toolbar">
+            <fieldset class="segmented" data-role="kind">
+              <legend class="visually-hidden">Período</legend>
+              <label class="segmented__option"><input type="radio" name="kind" value="day"><span>Día</span></label>
+              <label class="segmented__option"><input type="radio" name="kind" value="week" checked><span>Semana</span></label>
+              <label class="segmented__option"><input type="radio" name="kind" value="month"><span>Mes</span></label>
+              <label class="segmented__option"><input type="radio" name="kind" value="year"><span>Año</span></label>
+            </fieldset>
+
+            <div class="period-nav">
+              <button type="button" class="icon-btn" data-action="prev" aria-label="Período anterior">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"/></svg>
+              </button>
+              <p class="period-nav__label" data-role="period-label" aria-live="polite"></p>
+              <button type="button" class="icon-btn" data-action="next" aria-label="Período siguiente">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+              </button>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="today">Hoy</button>
+            </div>
+
+            <div class="report-toolbar__actions">
+              <button type="button" class="btn btn--secondary btn--sm" data-action="export">
+                <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Excel (CSV)
+              </button>
+              <button type="button" class="btn btn--secondary btn--sm" data-action="print">
+                <svg class="icon" aria-hidden="true"><use href="#icon-printer"/></svg>Imprimir
+              </button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <article class="stat stat--highlight">
+              <div class="stat__header"><p class="stat__label">Total vendido</p><svg class="icon" aria-hidden="true"><use href="#icon-receipt"/></svg></div>
+              <p class="stat__value" data-stat="revenue">$ 0</p>
+              <p class="stat__hint" data-role="revenue-delta"></p>
+              <p class="stat__hint" data-stat="creditPart"></p>
+            </article>
+            <article class="stat">
+              <div class="stat__header"><p class="stat__label">Ganancia</p><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg></div>
+              <p class="stat__value" data-stat="profit">$ 0</p>
+              <p class="stat__hint" data-stat="margin"></p>
+            </article>
+            <article class="stat">
+              <div class="stat__header"><p class="stat__label">Ventas realizadas</p><svg class="icon" aria-hidden="true"><use href="#icon-cart"/></svg></div>
+              <p class="stat__value" data-stat="salesCount">0</p>
+              <p class="stat__hint" data-stat="unitsSold"></p>
+            </article>
+            <article class="stat">
+              <div class="stat__header"><p class="stat__label">Ticket promedio</p><svg class="icon" aria-hidden="true"><use href="#icon-receipt"/></svg></div>
+              <p class="stat__value" data-stat="averageTicket">$ 0</p>
+              <p class="stat__hint">por venta</p>
+            </article>
+          </div>
+
+          <div class="report-grid">
+            <section class="card" aria-labelledby="chart-heading">
+              <header class="card__header">
+                <div>
+                  <h3 id="chart-heading" class="card__title" data-role="chart-title">Ventas</h3>
+                  <p class="card__subtitle">Total vendido en pesos</p>
+                </div>
+              </header>
+
+              <div class="chart" data-role="chart">
+                <div class="chart__area">
+                  <div class="chart-grid" data-role="grid" aria-hidden="true"></div>
+                  <div class="chart-plot" data-role="plot"></div>
+                  <div class="chart-tooltip" data-role="tooltip" role="status" hidden></div>
+                  <p class="chart__empty" data-role="chart-empty" hidden>Sin ventas en este período</p>
+                </div>
+                <div class="chart-axis" data-role="axis" aria-hidden="true"></div>
+              </div>
+
+              <details class="data-table">
+                <summary>Ver datos en tabla</summary>
+                <div class="table-scroll">
+                  <table class="table table--compact">
+                    <thead><tr><th scope="col">Período</th><th scope="col" class="num">Ventas</th><th scope="col" class="num">Total</th></tr></thead>
+                    <tbody data-role="bucket-rows"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+
+            <section class="card card--flush" aria-labelledby="top-heading">
+              <header class="card__header card__header--padded">
+                <div>
+                  <h3 id="top-heading" class="card__title">Productos más vendidos</h3>
+                  <p class="card__subtitle">Ordenados por dinero vendido</p>
+                </div>
+              </header>
+              <div class="table-scroll">
+                <table class="table table--compact">
+                  <thead>
+                    <tr>
+                      <th scope="col"><span class="visually-hidden">Puesto</span>#</th>
+                      <th scope="col">Producto</th>
+                      <th scope="col" class="num">Unidades</th>
+                      <th scope="col" class="num">Vendido</th>
+                      <th scope="col" class="num">Ganancia</th>
+                    </tr>
+                  </thead>
+                  <tbody data-role="top-rows"></tbody>
+                </table>
+              </div>
+              <p class="card__empty" data-role="top-empty" hidden>No hubo ventas en este período.</p>
+            </section>
+          </div>
+        </section>
+
+        <section data-view="usuarios" aria-labelledby="users-heading" hidden>
+          <h2 id="users-heading" class="visually-hidden">Usuarios</h2>
+          <div class="card users-card">
+            <header class="card__header">
+              <div>
+                <h3 class="card__title">Cuentas de vendedores</h3>
+                <p class="card__subtitle">Los vendedores solo pueden usar la caja. No pueden entrar a Administración.</p>
+              </div>
+            </header>
+            <form class="users-form" data-role="create-user-form">
+              <label class="field">
+                <span class="field__label">Usuario</span>
+                <input class="input" name="username" required minlength="3" maxlength="40" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field__label">Contraseña (mínimo 12 caracteres)</span>
+                <input class="input" name="password" type="password" required minlength="12" autocomplete="new-password">
+              </label>
+              <button class="btn btn--primary" type="submit">Crear vendedor</button>
+            </form>
+            <p class="users-message" data-role="users-message" role="status" hidden></p>
+            <div class="table-scroll">
+              <table class="table">
+                <thead><tr><th>Usuario</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody data-role="users-table"></tbody>
+              </table>
+            </div>
+            <form class="users-form users-form--password" data-role="password-form">
+              <label class="field">
+                <span class="field__label">Cambiar contraseña de</span>
+                <select class="input" name="userId" required></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Nueva contraseña (mínimo 12 caracteres)</span>
+                <input class="input" name="password" type="password" required minlength="12" autocomplete="new-password">
+              </label>
+              <button class="btn btn--secondary" type="submit">Actualizar contraseña</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ── Panel lateral: crear / editar producto ───────────────────────────── -->
+  <dialog class="drawer" data-component="product-drawer" aria-labelledby="product-drawer-title">
+    <form class="drawer__form">
+      <header class="drawer__header">
+        <div>
+          <h2 id="product-drawer-title" class="drawer__title" data-role="title">Nuevo producto</h2>
+          <p class="drawer__subtitle" data-role="subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" data-action="close" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+        </button>
+      </header>
+
+      <div class="drawer__body">
+        <fieldset class="form-section" data-role="image-picker">
+          <legend class="form-section__title">Imagen para la caja</legend>
+          <input type="hidden" name="image" aria-describedby="product-image-error">
+          <div class="image-field">
+            <div class="image-preview is-empty" data-role="image-preview"></div>
+            <div class="image-field__actions">
+              <label class="btn btn--secondary btn--sm">
+                <svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg>
+                Subir foto
+                <input type="file" accept="image/*" capture="environment" hidden>
+              </label>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="remove-image">Quitar</button>
+              <p class="field__hint">O elige un dibujo:</p>
+            </div>
+          </div>
+          <div class="emoji-options" data-role="emoji-options"></div>
+          <p class="field__error" id="product-image-error" data-error-for="image"></p>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend class="form-section__title">Identificación</legend>
+          <div class="field">
+            <label class="field__label" for="product-name">Nombre</label>
+            <input id="product-name" name="name" class="input" maxlength="120" autocomplete="off" aria-describedby="product-name-error">
+            <p class="field__error" id="product-name-error" data-error-for="name"></p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="product-sku">Código <span class="field__optional">opcional</span></label>
+              <input id="product-sku" name="sku" class="input mono" maxlength="32" autocomplete="off" placeholder="CAF-001" aria-describedby="product-sku-hint product-sku-error">
+              <p class="field__hint" id="product-sku-hint">Referencia interna (SKU) para buscarlo rápido. Puedes dejarlo vacío.</p>
+              <p class="field__error" id="product-sku-error" data-error-for="sku"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="product-category">Categoría <span class="field__optional">opcional</span></label>
+              <input id="product-category" name="category" class="input" list="category-options" maxlength="60" autocomplete="off" aria-describedby="product-category-error">
+              <datalist id="category-options"></datalist>
+              <p class="field__error" id="product-category-error" data-error-for="category"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend class="form-section__title">Precios (pesos)</legend>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="product-price">Precio de venta</label>
+              <input id="product-price" name="price" type="number" class="input" required min="0" step="1" inputmode="numeric" placeholder="0" aria-describedby="product-price-error">
+              <p class="field__error" id="product-price-error" data-error-for="price"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="product-cost">Costo unitario</label>
+              <input id="product-cost" name="cost" type="number" class="input" required min="0" step="1" inputmode="numeric" placeholder="0" aria-describedby="product-cost-error">
+              <p class="field__error" id="product-cost-error" data-error-for="cost"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend class="form-section__title">Stock</legend>
+          <div class="field-row">
+            <div class="field" data-role="initial-stock">
+              <label class="field__label" for="product-stock">Stock inicial</label>
+              <input id="product-stock" name="stock" type="number" class="input" min="0" step="1" value="0" inputmode="numeric" aria-describedby="product-stock-error">
+              <p class="field__error" id="product-stock-error" data-error-for="stock"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="product-min-stock">Stock mínimo</label>
+              <input id="product-min-stock" name="minStock" type="number" class="input" min="0" step="1" value="0" inputmode="numeric" aria-describedby="product-min-stock-error">
+              <p class="field__hint">Se alertará al llegar a este valor.</p>
+              <p class="field__error" id="product-min-stock-error" data-error-for="minStock"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <p class="form-error" data-role="form-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="drawer__footer">
+        <button type="button" class="btn btn--secondary" data-action="close">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Guardar producto</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ── Diálogo: registrar movimiento ───────────────────────────────────── -->
+  <dialog class="modal" data-component="movement-dialog" aria-labelledby="movement-dialog-title">
+    <form class="modal__form">
+      <header class="modal__header">
+        <div>
+          <h2 id="movement-dialog-title" class="modal__title">Registrar movimiento</h2>
+          <p class="modal__subtitle"><span data-role="product-name"></span> · <span data-role="product-stock"></span></p>
+        </div>
+        <button type="button" class="icon-btn" data-action="close" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <fieldset class="segmented segmented--block">
+          <legend class="visually-hidden">Tipo de movimiento</legend>
+          <label class="segmented__option">
+            <input type="radio" name="type" value="IN" checked>
+            <span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down-left"/></svg>Entrada</span>
+          </label>
+          <label class="segmented__option">
+            <input type="radio" name="type" value="OUT">
+            <span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>Salida</span>
+          </label>
+        </fieldset>
+
+        <div class="field">
+          <label class="field__label" for="movement-quantity">Cantidad</label>
+          <input id="movement-quantity" name="quantity" type="number" class="input" required min="1" step="1" inputmode="numeric" aria-describedby="movement-quantity-error">
+          <p class="field__error" id="movement-quantity-error" data-error-for="quantity"></p>
+        </div>
+        <div class="reason-chips" role="group" aria-label="Motivos frecuentes">
+          <button type="button" class="chip-btn" data-reason="Merma" data-type="OUT">Merma</button>
+          <button type="button" class="chip-btn" data-reason="Dañado" data-type="OUT">Dañado</button>
+          <button type="button" class="chip-btn" data-reason="Vencido" data-type="OUT">Vencido</button>
+          <button type="button" class="chip-btn" data-reason="Consumo propio" data-type="OUT">Consumo propio</button>
+          <button type="button" class="chip-btn" data-reason="Compra a proveedor" data-type="IN">Compra</button>
+        </div>
+        <div class="field">
+          <label class="field__label" for="movement-reason">Motivo <span class="field__optional">opcional</span></label>
+          <input id="movement-reason" name="reason" class="input" maxlength="140" placeholder="Compra a proveedor, merma, ajuste…" autocomplete="off" aria-describedby="movement-reason-error">
+          <p class="field__error" id="movement-reason-error" data-error-for="reason"></p>
+        </div>
+
+        <p class="form-error" data-role="form-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-action="close">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Registrar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ── Panel lateral: crear / editar cliente ────────────────────────────── -->
+  <dialog class="drawer" data-component="customer-drawer" aria-labelledby="customer-drawer-title">
+    <form class="drawer__form">
+      <header class="drawer__header">
+        <div>
+          <h2 id="customer-drawer-title" class="drawer__title" data-role="title">Nuevo cliente</h2>
+          <p class="drawer__subtitle">La imagen es lo que verá quien vende.</p>
+        </div>
+        <button type="button" class="icon-btn" data-action="close" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+        </button>
+      </header>
+
+      <div class="drawer__body">
+        <fieldset class="form-section" data-role="image-picker">
+          <legend class="form-section__title">Imagen para la caja</legend>
+          <input type="hidden" name="image" aria-describedby="customer-image-error">
+          <div class="image-field">
+            <div class="image-preview image-preview--round is-empty" data-role="image-preview"></div>
+            <div class="image-field__actions">
+              <label class="btn btn--secondary btn--sm">
+                <svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg>
+                Subir foto
+                <input type="file" accept="image/*" capture="user" hidden>
+              </label>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="remove-image">Quitar</button>
+              <p class="field__hint">O elige un dibujo:</p>
+            </div>
+          </div>
+          <div class="emoji-options" data-role="emoji-options"></div>
+          <p class="field__error" id="customer-image-error" data-error-for="image"></p>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend class="form-section__title">Datos</legend>
+          <div class="field">
+            <label class="field__label" for="customer-name">Nombre</label>
+            <input id="customer-name" name="name" class="input" maxlength="80" autocomplete="off" aria-describedby="customer-name-error">
+            <p class="field__error" id="customer-name-error" data-error-for="name"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="customer-phone">Teléfono <span class="field__optional">opcional</span></label>
+            <input id="customer-phone" name="phone" type="tel" class="input" maxlength="20" autocomplete="off" aria-describedby="customer-phone-error">
+            <p class="field__error" id="customer-phone-error" data-error-for="phone"></p>
+          </div>
+        </fieldset>
+
+        <p class="form-error" data-role="form-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="drawer__footer">
+        <button type="button" class="btn btn--secondary" data-action="close">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Guardar cliente</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ── Diálogo: registrar abono ─────────────────────────────────────────── -->
+  <dialog class="modal" data-component="payment-dialog" aria-labelledby="payment-dialog-title">
+    <form class="modal__form">
+      <header class="modal__header">
+        <div>
+          <h2 id="payment-dialog-title" class="modal__title">Registrar abono</h2>
+          <p class="modal__subtitle"><span data-role="customer-name"></span> · <span data-role="balance"></span></p>
+        </div>
+        <button type="button" class="icon-btn" data-action="close" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div class="field">
+          <label class="field__label" for="payment-amount">Valor del abono (pesos)</label>
+          <div class="input-row">
+            <input id="payment-amount" name="amount" type="number" class="input" required min="1" step="1" inputmode="numeric" aria-describedby="payment-amount-error">
+            <button type="button" class="btn btn--secondary" data-action="pay-all">Paga todo</button>
+          </div>
+          <p class="field__error" id="payment-amount-error" data-error-for="amount"></p>
+        </div>
+        <p class="form-error" data-role="form-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-action="close">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Registrar abono</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ── Diálogo: estado de cuenta ────────────────────────────────────────── -->
+  <dialog class="modal modal--wide" data-component="account-dialog" aria-labelledby="account-name">
+    <header class="modal__header">
+      <div class="account-head">
+        <span data-role="avatar"></span>
+        <div>
+          <h2 id="account-name" class="modal__title" data-role="name"></h2>
+          <p class="modal__subtitle" data-role="balance"></p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" data-action="close" aria-label="Cerrar">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+      </button>
+    </header>
+    <div class="modal__body">
+      <ul class="ledger" data-role="entries"></ul>
+      <p class="card__empty" data-role="empty" hidden>Sin movimientos todavía.</p>
+    </div>
+  </dialog>
+
+  <!-- ── Diálogo: confirmación ───────────────────────────────────────────── -->
+  <dialog class="modal modal--sm" data-component="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__body">
+      <h2 id="confirm-title" class="modal__title" data-role="title"></h2>
+      <p id="confirm-message" class="modal__text" data-role="message"></p>
+    </div>
+    <footer class="modal__footer">
+      <button type="button" class="btn btn--secondary" data-action="close">Cancelar</button>
+      <button type="button" class="btn btn--danger" data-action="confirm">Confirmar</button>
+    </footer>
+  </dialog>
+
+  <div class="toaster" data-component="toaster" role="status" aria-live="polite"></div>
+</body>
+</html>

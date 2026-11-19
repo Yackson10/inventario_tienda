@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Caja para vender y fiar con imágenes y voz, pensada para personas que no leen.">
+  <title>Caja</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap">
+
+  <link rel="stylesheet" href="styles/shared/tokens.css">
+  <link rel="stylesheet" href="styles/shared/base.css">
+  <link rel="stylesheet" href="styles/sales/layout.css">
+  <link rel="stylesheet" href="styles/sales/components.css">
+  <link rel="stylesheet" href="styles/sales/screens.css">
+
+  <script type="module" src="src/main-sales.js"></script>
+</head>
+<body>
+  <!-- Sprite de íconos (estilo Lucide). Uso: <svg class="icon"><use href="#icon-nombre"/></svg> -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="icon-volume-off" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="icon-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </svg>
+
+  <div class="pos">
+    <header class="pos-header">
+      <button type="button" class="round-btn round-btn--back" data-action="back" aria-label="Volver" data-say="Volver" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+      </button>
+      <a class="pos-header__brand" href="#/" aria-label="Vender" data-nav="sell">
+        <span aria-hidden="true">🛒</span>
+      </a>
+      <button type="button" class="today" data-role="today" aria-label="Lo vendido hoy">
+        <span class="today__emoji" aria-hidden="true">💰</span>
+        <span class="today__value" data-role="today-total">$ 0</span>
+      </button>
+      <a class="header-tile" href="#/fiados" data-nav="debtors" aria-label="Fiados: quién debe">
+        <span aria-hidden="true">📒</span>
+        <span class="header-tile__badge" data-role="debtors-badge" hidden></span>
+      </a>
+      <button type="button" class="round-btn" data-action="toggle-sound" aria-label="Sonido"></button>
+      <a class="round-btn round-btn--quiet" href="admin.html" aria-label="Administración (inventario)" title="Administración">
+        <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
+      </a>
+      <button type="button" class="round-btn round-btn--quiet" data-action="logout" aria-label="Cerrar sesión" title="Cerrar sesión">↪</button>
+    </header>
+
+    <main class="pos-screen" data-role="screen" aria-live="polite"></main>
+  </div>
+
+  <!-- ═══ Vender ═════════════════════════════════════════════════════════════ -->
+  <template id="tpl-sell">
+    <div class="sell">
+      <div class="search-bar" role="search">
+        <label class="search-bar__field">
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+          <span class="visually-hidden">Buscar producto</span>
+          <input type="search" name="search" placeholder="Buscar producto…" autocomplete="off" enterkeyhint="search">
+        </label>
+        <button type="button" class="round-btn" data-action="clear-search" aria-label="Ver todos los productos" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+        </button>
+        <button type="button" class="round-btn round-btn--accent" data-action="listen" aria-label="Buscar hablando">
+          <svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg>
+        </button>
+      </div>
+
+      <div class="sale-grid" data-role="grid"></div>
+
+      <div class="empty" data-role="empty" hidden>
+        <span class="empty__emoji" aria-hidden="true">📦</span>
+        <p class="empty__text">No hay productos</p>
+      </div>
+      <div class="empty" data-role="no-results" hidden>
+        <span class="empty__emoji" aria-hidden="true">🔍</span>
+        <p class="empty__text">No lo encontré</p>
+      </div>
+
+      <div class="cart-bar" data-role="cart-bar" hidden>
+        <div class="cart-bar__items" data-role="cart-items"></div>
+        <div class="cart-bar__footer">
+          <button type="button" class="big-btn big-btn--ghost big-btn--square" data-action="clear" aria-label="Borrar la venta">
+            <svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg>
+          </button>
+          <button type="button" class="cart-bar__total" data-role="cart-total" aria-label="Total"></button>
+          <button type="button" class="big-btn big-btn--primary" data-action="checkout" aria-label="Cobrar">
+            <span class="big-btn__emoji" aria-hidden="true">💵</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══ Cobrar ═════════════════════════════════════════════════════════════ -->
+  <template id="tpl-checkout">
+    <div class="checkout">
+      <div class="checkout__items" data-role="items"></div>
+
+      <div class="amounts">
+        <button type="button" class="amount" data-role="total-button" aria-label="Total a cobrar">
+          <span class="amount__emoji" aria-hidden="true">🧾</span>
+          <span class="amount__value" data-role="total"></span>
+        </button>
+        <div class="amount amount--received">
+          <button type="button" class="amount__main" data-role="received-button" aria-label="Dinero recibido">
+            <span class="amount__emoji" aria-hidden="true">🤲</span>
+            <span class="amount__value" data-role="received"></span>
+          </button>
+          <button type="button" class="round-btn" data-action="clear-received" aria-label="Borrar dinero recibido">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+          </button>
+        </div>
+        <button type="button" class="amount amount--result" data-role="change" aria-label="Vueltas o faltante" hidden>
+          <span class="amount__emoji" data-role="change-emoji" aria-hidden="true"></span>
+          <span class="amount__value" data-role="change-value"></span>
+        </button>
+      </div>
+
+      <div class="money-grid" data-role="money"></div>
+
+      <div class="checkout__actions">
+        <button type="button" class="big-btn big-btn--credit" data-action="credit" aria-label="Fiar">
+          <span class="big-btn__emoji" aria-hidden="true">📒</span>
+          <span>Fiar</span>
+        </button>
+        <button type="button" class="big-btn big-btn--primary" data-action="confirm" aria-label="Venta lista: pagó">
+          <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══ Fiar: elegir cliente ═══════════════════════════════════════════════ -->
+  <template id="tpl-credit">
+    <div class="credit">
+      <div class="amount amount--credit">
+        <span class="amount__emoji" aria-hidden="true">📒</span>
+        <span class="amount__value" data-role="total"></span>
+      </div>
+      <div class="customer-grid" data-role="customers"></div>
+      <div class="sticky-actions">
+        <button type="button" class="big-btn big-btn--ghost big-btn--square" data-action="back" aria-label="Volver">
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        </button>
+        <button type="button" class="big-btn big-btn--credit" data-action="confirm" aria-label="Fiar al cliente elegido">
+          <span class="big-btn__emoji" aria-hidden="true">📒</span>
+          <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══ Cliente nuevo ══════════════════════════════════════════════════════ -->
+  <template id="tpl-customer-form">
+    <div class="customer-form">
+      <div class="customer-form__top">
+        <div class="avatar-preview is-empty" data-role="preview"></div>
+        <label class="big-btn big-btn--ghost" aria-label="Tomar foto" data-say="Toma una foto del cliente">
+          <svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg>
+          <input type="file" accept="image/*" capture="user" hidden>
+        </label>
+      </div>
+      <div class="avatar-grid" data-role="avatars"></div>
+      <label class="name-field">
+        <span class="visually-hidden">Nombre (opcional)</span>
+        <input type="text" name="name" placeholder="Nombre (opcional)" maxlength="80" autocomplete="off">
+      </label>
+      <div class="sticky-actions">
+        <button type="button" class="big-btn big-btn--ghost big-btn--square" data-action="back" aria-label="Volver">
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        </button>
+        <button type="button" class="big-btn big-btn--primary" data-action="confirm" aria-label="Guardar cliente">
+          <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══ Fiados: quién debe ═════════════════════════════════════════════════ -->
+  <template id="tpl-debtors">
+    <div class="debtors">
+      <div class="amount amount--credit">
+        <span class="amount__emoji" aria-hidden="true">📒</span>
+        <span class="amount__value" data-role="outstanding"></span>
+      </div>
+      <div class="customer-grid" data-role="customers"></div>
+      <div class="empty" data-role="empty" hidden>
+        <span class="empty__emoji" aria-hidden="true">👍</span>
+        <p class="empty__text">Nadie debe</p>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══ Cuenta de un cliente: abonar ═══════════════════════════════════════ -->
+  <template id="tpl-account">
+    <div class="account">
+      <div class="account__header">
+        <div class="account__avatar" data-role="avatar"></div>
+        <div class="account__info">
+          <p class="account__name" data-role="name"></p>
+          <button type="button" class="account__balance" data-role="balance-button" aria-label="Lo que debe">
+            <span aria-hidden="true">📒</span>
+            <span data-role="balance"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="account__pay" data-role="pay-block">
+        <div class="amount amount--received">
+          <button type="button" class="amount__main" data-role="received-button" aria-label="Dinero que abona">
+            <span class="amount__emoji" aria-hidden="true">🤲</span>
+            <span class="amount__value" data-role="received"></span>
+          </button>
+          <button type="button" class="round-btn" data-action="clear-received" aria-label="Borrar dinero recibido">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+          </button>
+        </div>
+        <button type="button" class="amount amount--result" data-role="change" data-variant="change" aria-label="Vueltas" hidden>
+          <span class="amount__emoji" data-role="change-emoji" aria-hidden="true"></span>
+          <span class="amount__value" data-role="change-value"></span>
+        </button>
+        <div class="money-grid" data-role="money"></div>
+      </div>
+
+      <ul class="history" data-role="history" aria-label="Historial"></ul>
+
+      <div class="sticky-actions">
+        <button type="button" class="big-btn big-btn--ghost big-btn--square" data-action="back" aria-label="Volver">
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        </button>
+        <button type="button" class="big-btn big-btn--primary" data-action="confirm" aria-label="Registrar abono">
+          <span class="big-btn__emoji" aria-hidden="true">💵</span>
+          <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═══ Confirmación a pantalla completa ═══════════════════════════════════ -->
+  <div class="feedback" data-component="feedback" role="status" aria-live="assertive" hidden>
+    <div class="feedback__card">
+      <span class="feedback__icon" data-role="icon" aria-hidden="true"></span>
+      <p class="feedback__text" data-role="text"></p>
+    </div>
+  </div>
+</body>
+</html>

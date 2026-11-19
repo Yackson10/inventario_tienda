@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#09090b">
+  <title>Acceso · Inventario</title>
+  <link rel="stylesheet" href="styles/shared/tokens.css">
+  <link rel="stylesheet" href="styles/shared/base.css">
+  <link rel="stylesheet" href="styles/shared/login.css">
+  <script type="module" src="src/ui/shared/login.js"></script>
+</head>
+<body>
+  <main class="login">
+    <section class="login-card">
+      <div class="login-card__mark" aria-hidden="true">📦</div>
+      <h1 data-role="title">Inventario y Caja</h1>
+      <p data-role="description">Inicia sesión para continuar.</p>
+      <form data-role="form">
+        <label class="login-field">
+          <span>Usuario</span>
+          <input name="username" autocomplete="username" required minlength="3" maxlength="40">
+        </label>
+        <label class="login-field">
+          <span>Contraseña</span>
+          <input name="password" type="password" autocomplete="current-password" required minlength="12">
+        </label>
+        <label class="login-field" data-role="setup-code-field" hidden>
+          <span>Código que aparece en PowerShell</span>
+          <input name="setupCode" autocomplete="off">
+        </label>
+        <label class="login-field" data-role="confirm-field" hidden>
+          <span>Repite la contraseña</span>
+          <input name="confirmPassword" type="password" autocomplete="new-password" minlength="12">
+        </label>
+        <p class="login-error" data-role="error" role="alert" hidden></p>
+        <button class="login-submit" type="submit" data-role="submit">Entrar</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
