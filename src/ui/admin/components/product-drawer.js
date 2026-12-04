@@ -1,5 +1,6 @@
 import { $, h } from '../../shared/lib/dom.js';
 import { centsToInputValue, parseMoney } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { FormDialog } from './form-dialog.js';
 import { ImagePicker } from './image-picker.js';
 
@@ -41,8 +42,8 @@ export class ProductDrawer extends FormDialog {
     this.#productId = null;
     this.form.reset();
     this.#imagePicker.value = '';
-    this.#title.textContent = 'Nuevo producto';
-    this.#subtitle.textContent = 'La imagen es lo que verá quien vende.';
+    this.#title.textContent = t('admin.product.drawerNewTitle');
+    this.#subtitle.textContent = t('admin.product.drawerNewSubtitle');
     this.#setInitialStockVisible(true);
     this.#setCategories(categories);
     this.open();
@@ -56,7 +57,7 @@ export class ProductDrawer extends FormDialog {
   openForEdit(product, categories) {
     this.#productId = product.id;
     this.form.reset();
-    this.#title.textContent = 'Editar producto';
+    this.#title.textContent = t('admin.product.drawerEditTitle');
     this.#subtitle.textContent = [product.sku, product.name].filter(Boolean).join(' · ');
     this.#setInitialStockVisible(false);
     this.#setCategories(categories);

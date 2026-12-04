@@ -1,6 +1,5 @@
-import { DomainError } from '../../../domain/errors.js';
-
-const UNEXPECTED_ERROR = 'Ocurrió un error inesperado. Intenta de nuevo.';
+import { isUserFacing } from '../../shared/lib/errors.js';
+import { t } from '../../shared/strings/index.js';
 
 /** Limpia los mensajes de error de campo y el error general del formulario. */
 export function clearFormErrors(form) {
@@ -23,9 +22,9 @@ export function clearFormErrors(form) {
  * @param {Record<string, string>} [fieldAliases] Mapea nombres del dominio a nombres del formulario.
  */
 export function showFormError(form, error, fieldAliases = {}) {
-  if (!(error instanceof DomainError)) {
+  if (!isUserFacing(error)) {
     console.error(error);
-    showGeneralError(form, UNEXPECTED_ERROR);
+    showGeneralError(form, t('common.errors.unexpected'));
     return;
   }
 

@@ -1,8 +1,10 @@
-import { DomainError, NotFoundError } from '../../domain/errors.js';
+import { NotFoundError } from '../../domain/errors.js';
 import { $, icon } from '../shared/lib/dom.js';
+import { isUserFacing } from '../shared/lib/errors.js';
 import { formatMoney, spokenMoney, startOfTodayIso } from '../shared/lib/format.js';
 import { Voice } from '../shared/lib/voice.js';
 import { HashRouter } from '../shared/router.js';
+import { t } from '../shared/strings/index.js';
 import { Cart } from './cart.js';
 import { Feedback } from './components/feedback.js';
 import { AccountView } from './views/account-view.js';
@@ -157,7 +159,7 @@ export class SalesApp {
 
     $('[data-action="back"]', this.#root).addEventListener('click', () => this.#router.back());
     $('[data-role="today"]', this.#root).addEventListener('click', () => {
-      this.#voice.say(`Hoy vendiste ${spokenMoney(this.#todayCents)}`);
+      this.#voice.say(t('voice.todaySales', { amount: spokenMoney(this.#todayCents) }));
     });
     $('[data-action="toggle-sound"]', this.#root).addEventListener('click', () => {
       this.#voice.toggle();
@@ -178,11 +180,12 @@ export class SalesApp {
   }
 
   #showError(error) {
-    if (error instanceof DomainError) {
+    // Errores esperados (sin stock, sin conexión…) se dicen tal cual; los demás, con un mensaje genérico.
+    if (isUserFacing(error)) {
       this.#feedback.error({ text: error.message });
       return;
     }
     console.error(error);
-    this.#feedback.error({ text: 'Algo salió mal', spoken: 'Algo salió mal. Intenta otra vez.' });
+    this.#feedback.error({ text: t('sales.errors.generic'), spoken: t('voice.errors.generic') });
   }
 }

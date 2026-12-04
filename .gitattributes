@@ -1,0 +1,5 @@
+# Saltos de línea consistentes en cualquier PC (ver .editorconfig).
+* text=auto eol=lf
+# Los scripts de Windows necesitan CRLF para ejecutarse bien con doble clic.
+*.cmd text eol=crlf
+*.vbs text eol=crlf

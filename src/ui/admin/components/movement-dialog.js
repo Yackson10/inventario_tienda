@@ -1,6 +1,7 @@
 import { MovementType } from '../../../domain/movement.js';
 import { $ } from '../../shared/lib/dom.js';
 import { formatNumber } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { FormDialog } from './form-dialog.js';
 
 /** Diálogo para registrar una entrada o salida manual de stock. */
@@ -39,7 +40,7 @@ export class MovementDialog extends FormDialog {
     this.form.reset();
     this.form.elements.namedItem('type').value = type;
     this.#productName.textContent = product.name || product.image;
-    this.#productStock.textContent = `${formatNumber(product.stock)} en stock`;
+    this.#productStock.textContent = t('admin.product.inStock', { count: formatNumber(product.stock) });
     this.open();
     this.form.elements.namedItem('quantity').focus();
   }

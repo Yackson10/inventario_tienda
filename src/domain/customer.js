@@ -1,4 +1,5 @@
 import { ValidationError } from './errors.js';
+import { domainText as t } from './messages.js';
 
 /**
  * @typedef {Object} Customer
@@ -42,16 +43,16 @@ function normalize(input) {
 
 function buildCustomer(customer) {
   if (!customer.name && !customer.image) {
-    throw new ValidationError('Elige un dibujo, toma una foto o escribe el nombre del cliente.', { field: 'image' });
+    throw new ValidationError(t('customer.imageOrName'), { field: 'image' });
   }
   if (customer.name.length > MAX_NAME_LENGTH) {
-    throw new ValidationError(`El nombre admite máximo ${MAX_NAME_LENGTH} caracteres.`, { field: 'name' });
+    throw new ValidationError(t('customer.nameTooLong', { max: MAX_NAME_LENGTH }), { field: 'name' });
   }
   if (customer.image.length > MAX_IMAGE_LENGTH) {
-    throw new ValidationError('La foto es demasiado grande. Toma otra.', { field: 'image' });
+    throw new ValidationError(t('shared.photoTooLarge'), { field: 'image' });
   }
   if (!PHONE_PATTERN.test(customer.phone)) {
-    throw new ValidationError('El teléfono solo puede tener números, espacios, + o -.', { field: 'phone' });
+    throw new ValidationError(t('customer.invalidPhone'), { field: 'phone' });
   }
   return Object.freeze(customer);
 }

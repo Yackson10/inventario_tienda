@@ -1,4 +1,6 @@
 import { requestJson } from '../../infrastructure/api-repository.js';
+import { userMessage } from './lib/errors.js';
+import { t } from './strings/index.js';
 
 const form = document.querySelector('[data-role="form"]');
 const title = document.querySelector('[data-role="title"]');
@@ -12,20 +14,22 @@ const params = new URLSearchParams(location.search);
 const next = params.get('next');
 let setupRequired = false;
 
+if (params.get('expired') === '1') showError(t('login.sessionExpired'));
+
 try {
   const status = await requestJson('/api/auth/status');
   setupRequired = status.setupRequired;
   if (setupRequired) {
-    title.textContent = 'Crear cuenta de administrador';
-    description.textContent = 'Esta cuenta tendrá acceso completo. Usa una contraseña segura de al menos 12 caracteres.';
+    title.textContent = t('login.setupTitle');
+    description.textContent = t('login.setupDescription');
     confirmField.hidden = false;
     setupCodeField.hidden = false;
     form.elements.namedItem('confirmPassword').required = true;
     form.elements.namedItem('setupCode').required = true;
-    submit.textContent = 'Crear cuenta y entrar';
+    submit.textContent = t('login.setupSubmit');
   }
 } catch (cause) {
-  showError(cause.message);
+  showError(userMessage(cause));
 }
 
 form.addEventListener('submit', async (event) => {
@@ -34,7 +38,7 @@ form.addEventListener('submit', async (event) => {
   const username = form.elements.namedItem('username').value.trim();
   const password = form.elements.namedItem('password').value;
   if (setupRequired && password !== form.elements.namedItem('confirmPassword').value) {
-    showError('Las contraseñas no coinciden.');
+    showError(t('login.passwordsDoNotMatch'));
     return;
   }
 
@@ -53,7 +57,7 @@ form.addEventListener('submit', async (event) => {
       ? next : user.role === 'admin' ? '/admin.html' : '/';
     location.replace(destination);
   } catch (cause) {
-    showError(cause.message);
+    showError(userMessage(cause));
   } finally {
     submit.disabled = false;
   }

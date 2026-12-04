@@ -1,6 +1,7 @@
 import { productImage } from '../../shared/components/product-image.js';
 import { $, cloneTemplate, h, icon } from '../../shared/lib/dom.js';
 import { formatMoney, formatRelativeTime, spokenMoney } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { spokenCustomer } from '../components/customer-card.js';
 import { MoneyCounter } from '../components/money-counter.js';
 
@@ -60,9 +61,10 @@ export class AccountView {
     this.#bindEvents(root);
     this.#update();
 
+    const who = spokenCustomer(customer);
     this.say = customer.balanceCents === 0
-      ? `${spokenCustomer(customer)} no debe nada.`
-      : `${spokenCustomer(customer)} debe ${spokenMoney(customer.balanceCents)}. Toca los billetes que te da para abonar.`;
+      ? t('voice.account.noDebt', { who })
+      : t('voice.account.intro', { who, balance: spokenMoney(customer.balanceCents) });
     return root;
   }
 
@@ -70,13 +72,13 @@ export class AccountView {
     const { voice, router } = this.#ctx;
 
     $('[data-role="balance-button"]', root).addEventListener('click', () => {
-      voice.say(`Debe ${spokenMoney(this.#balanceCents)}`);
+      voice.say(t('voice.account.balance', { balance: spokenMoney(this.#balanceCents) }));
     });
     $('[data-role="received-button"]', root).addEventListener('click', () => this.#announce());
     this.#elements.change.addEventListener('click', () => this.#announce());
     this.#elements.clearReceived.addEventListener('click', () => {
       this.#money.reset();
-      voice.say('Borrado');
+      voice.say(t('voice.cleared'));
     });
     $('[data-action="back"]', root).addEventListener('click', () => router.back());
     this.#elements.confirm.addEventListener('click', () => this.#confirm());
@@ -101,13 +103,17 @@ export class AccountView {
     const { voice } = this.#ctx;
     const received = this.#money.receivedCents;
     if (received === 0) {
-      voice.say('No has puesto dinero');
+      voice.say(t('voice.noMoney'));
       return;
     }
     const remaining = this.#balanceCents - received;
-    if (remaining > 0) voice.say(`Abona ${spokenMoney(received)}. Queda debiendo ${spokenMoney(remaining)}`);
-    else if (remaining === 0) voice.say(`Paga todo: ${spokenMoney(received)}`);
-    else voice.say(`Paga todo. Vueltas ${spokenMoney(-remaining)}`);
+    if (remaining > 0) {
+      voice.say(t('voice.account.partial', { received: spokenMoney(received), remaining: spokenMoney(remaining) }));
+    } else if (remaining === 0) {
+      voice.say(t('voice.account.exact', { received: spokenMoney(received) }));
+    } else {
+      voice.say(t('voice.account.overpaid', { change: spokenMoney(-remaining) }));
+    }
   }
 
   async #confirm() {
@@ -124,17 +130,19 @@ export class AccountView {
       if (balanceCents === 0) {
         feedback.success({
           emoji: '🎉',
-          text: changeCents > 0 ? `Pagó todo · Vueltas ${formatMoney(changeCents)}` : 'Pagó todo',
+          text: changeCents > 0
+            ? t('sales.account.paidWithChange', { change: formatMoney(changeCents) })
+            : t('sales.account.paid'),
           spoken: changeCents > 0
-            ? `${who} pagó todo. Entrega de vueltas ${spokenMoney(changeCents)}`
-            : `${who} pagó todo. Ya no debe nada.`,
+            ? t('voice.account.paidWithChange', { who, change: spokenMoney(changeCents) })
+            : t('voice.account.paid', { who }),
           duration: changeCents > 0 ? 4000 : 2500,
         });
       } else {
         feedback.success({
           emoji: '📒',
-          text: `Debe ${formatMoney(balanceCents)}`,
-          spoken: `Abono listo. ${who} queda debiendo ${spokenMoney(balanceCents)}`,
+          text: t('sales.owes', { amount: formatMoney(balanceCents) }),
+          spoken: t('voice.account.paymentDone', { who, balance: spokenMoney(balanceCents) }),
           duration: 3000,
           tone: 'credit',
         });
@@ -150,7 +158,10 @@ export class AccountView {
   #historyRow(entry) {
     const isCredit = entry.type === 'credit';
     const when = formatRelativeTime(entry.createdAt);
-    const spoken = `${isCredit ? 'Fiado' : 'Abono'} de ${spokenMoney(entry.amountCents)}, ${when}`;
+    const spoken = t(isCredit ? 'voice.account.historyCredit' : 'voice.account.historyPayment', {
+      amount: spokenMoney(entry.amountCents),
+      when,
+    });
 
     const row = h('button', {
       type: 'button',

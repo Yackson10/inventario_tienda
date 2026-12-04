@@ -2,6 +2,7 @@ import { productImage } from '../../shared/components/product-image.js';
 import { $, cloneTemplate, h, icon } from '../../shared/lib/dom.js';
 import { formatMoney, spokenMoney, spokenName } from '../../shared/lib/format.js';
 import { matchesProduct, matchesSpoken } from '../../shared/lib/search.js';
+import { t } from '../../shared/strings/index.js';
 
 /**
  * Pantalla de venta:
@@ -50,8 +51,8 @@ export class SellView {
     this.#renderCart();
 
     this.say = this.#products.length === 0
-      ? 'No hay productos para vender.'
-      : cart.isEmpty ? 'Toca lo que vas a vender.' : `Llevas ${spokenMoney(cart.totalCents)}.`;
+      ? t('voice.sell.noProducts')
+      : cart.isEmpty ? t('voice.sell.intro') : t('voice.sell.carrying', { total: spokenMoney(cart.totalCents) });
     return root;
   }
 
@@ -62,7 +63,7 @@ export class SellView {
     const card = h('button', {
       type: 'button',
       className: 'sale-card',
-      'aria-label': `${spokenName(product)}, ${spokenMoney(product.priceCents)}`,
+      'aria-label': t('voice.sell.productLabel', { name: spokenName(product), price: spokenMoney(product.priceCents) }),
       disabled: product.stock === 0,
     }, [
       h('span', { className: 'sale-card__media' }, [productImage(product, 'product-image--lg'), badge]),
@@ -78,13 +79,13 @@ export class SellView {
   #add(product, card) {
     const { cart, voice } = this.#ctx;
     if (cart.add(product)) {
-      voice.say(`${spokenName(product)}. Total ${spokenMoney(cart.totalCents)}`);
+      voice.say(t('voice.sell.added', { name: spokenName(product), total: spokenMoney(cart.totalCents) }));
       return;
     }
     card?.classList.remove('is-shaking');
     void card?.offsetWidth; // Reinicia la animación.
     card?.classList.add('is-shaking');
-    voice.say(`No hay más ${spokenName(product)}`);
+    voice.say(t('voice.sell.outOfStock', { name: spokenName(product) }));
   }
 
   // ── Búsqueda ─────────────────────────────────────────────────────────────
@@ -102,7 +103,7 @@ export class SellView {
     clearSearch.addEventListener('click', () => {
       search.value = '';
       this.#filter(() => true);
-      this.#ctx.voice.say('Todos los productos');
+      this.#ctx.voice.say(t('voice.sell.allProducts'));
     });
     listen.addEventListener('click', () => this.#searchByVoice());
   }
@@ -115,17 +116,15 @@ export class SellView {
     try {
       const spoken = await voice.listen();
       if (!spoken) {
-        voice.say('No te escuché. Toca el micrófono y di el producto.');
+        voice.say(t('voice.sell.notHeard'));
         return;
       }
       search.value = spoken;
-      const found =       this.#filter((product) => matchesSpoken(product.name, spoken));
-      voice.say(found === 0
-        ? `No encontré ${spoken}`
-        : found === 1 ? 'Encontré uno. Tócalo para venderlo.' : `Encontré ${found}.`);
+      const found = this.#filter((product) => matchesSpoken(product.name, spoken));
+      voice.say(t('voice.sell.found', { count: found, query: spoken }));
     } catch (error) {
       console.error(error);
-      feedback.error({ text: 'No puedo usar el micrófono', spoken: 'No puedo usar el micrófono. Busca escribiendo.' });
+      feedback.error({ text: t('sales.errors.microphone'), spoken: t('voice.errors.microphone') });
     } finally {
       listen.classList.remove('is-listening');
     }
@@ -150,10 +149,10 @@ export class SellView {
   #bindCartBar(root) {
     const { cart, voice, router } = this.#ctx;
 
-    this.#elements.cartTotal.addEventListener('click', () => voice.say(`Total ${spokenMoney(cart.totalCents)}`));
+    this.#elements.cartTotal.addEventListener('click', () => voice.say(t('voice.total', { total: spokenMoney(cart.totalCents) })));
     $('[data-action="clear"]', root).addEventListener('click', () => {
       cart.clear();
-      voice.say('Venta borrada');
+      voice.say(t('voice.sell.cleared'));
     });
     $('[data-action="checkout"]', root).addEventListener('click', () => router.navigate('cobrar'));
   }
@@ -176,18 +175,19 @@ export class SellView {
     const { cart, voice } = this.#ctx;
     const name = spokenName(product);
 
-    const minus = h('button', { type: 'button', className: 'cart-line__btn', 'aria-label': `Quitar un ${name}` }, [icon('minus')]);
+    const minus = h('button', { type: 'button', className: 'cart-line__btn', 'aria-label': t('voice.sell.removeOne', { name }) }, [icon('minus')]);
     const plus = h('button', {
       type: 'button',
       className: 'cart-line__btn',
-      'aria-label': `Agregar un ${name}`,
+      'aria-label': t('voice.sell.addOne', { name }),
       disabled: quantity >= product.stock,
     }, [icon('plus')]);
 
     minus.addEventListener('click', () => {
       cart.removeOne(product.id);
       const left = cart.quantityOf(product.id);
-      voice.say(left === 0 ? `Quitado ${name}. Total ${spokenMoney(cart.totalCents)}` : `${left}. Total ${spokenMoney(cart.totalCents)}`);
+      const total = spokenMoney(cart.totalCents);
+      voice.say(left === 0 ? t('voice.sell.removed', { name, total }) : t('voice.sell.remaining', { count: left, total }));
     });
     plus.addEventListener('click', () => this.#add(product, this.#cards.get(product.id)?.card));
 

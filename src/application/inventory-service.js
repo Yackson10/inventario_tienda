@@ -1,4 +1,5 @@
 import { ConflictError, NotFoundError } from '../domain/errors.js';
+import { MovementReason, domainText as t } from '../domain/messages.js';
 import { MovementType, createMovement, signedQuantity } from '../domain/movement.js';
 import {
   changeStock,
@@ -13,6 +14,8 @@ import {
  * @template T
  * @typedef {Object} Repository
  * @property {() => Promise<T[]>} findAll
+ * @property {(query?: import('../infrastructure/query.js').FindQuery) => Promise<T[]>} find
+ *   Por fechas, campos y límite; lo más reciente primero (ver infrastructure/query.js).
  * @property {(id: string) => Promise<T | null>} findById
  * @property {(entity: T) => Promise<T>} save
  * @property {(id: string) => Promise<boolean>} delete
@@ -70,7 +73,7 @@ export class InventoryService {
 
   async getProduct(id) {
     const product = await this.#products.findById(id);
-    if (!product) throw new NotFoundError('El producto no existe o fue eliminado.');
+    if (!product) throw new NotFoundError(t('product.notFound'));
     return product;
   }
 
@@ -85,17 +88,17 @@ export class InventoryService {
    * @param {{ type?: string, limit?: number }} [options]
    */
   async listMovements({ type = '', limit = Infinity } = {}) {
+    // Solo se piden los movimientos que se van a mostrar, ya filtrados y ordenados.
     const [movements, products] = await Promise.all([
-      this.#movements.findAll(),
+      this.#movements.find({
+        where: type ? { type } : {},
+        limit: Number.isFinite(limit) ? limit : undefined,
+      }),
       this.#products.findAll(),
     ]);
     const productsById = new Map(products.map((p) => [p.id, p]));
 
-    return movements
-      .filter((m) => !type || m.type === type)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, limit)
-      .map((m) => ({ ...m, product: productsById.get(m.productId) ?? null }));
+    return movements.map((m) => ({ ...m, product: productsById.get(m.productId) ?? null }));
   }
 
   async getSummary() {
@@ -114,7 +117,7 @@ export class InventoryService {
     const totals = new Map();
 
     for (const product of products) {
-      const category = product.category || 'Sin categoría';
+      const category = product.category || t('product.noCategory');
       totals.set(category, (totals.get(category) ?? 0) + inventoryValueCents(product));
     }
 
@@ -141,7 +144,7 @@ export class InventoryService {
     await this.#products.save(product);
     if (product.stock > 0) {
       await this.#movements.save(createMovement(
-        { productId: product.id, type: MovementType.IN, quantity: product.stock, reason: 'Stock inicial' },
+        { productId: product.id, type: MovementType.IN, quantity: product.stock, reason: MovementReason.INITIAL_STOCK },
         { id: this.#newId(), now },
       ));
     }
@@ -184,7 +187,7 @@ export class InventoryService {
     if (!sku) return; // El SKU es opcional; solo se exige único cuando existe.
     const products = await this.#products.findAll();
     if (products.some((p) => p.sku === sku)) {
-      throw new ConflictError(`Ya existe un producto con el código ${sku}.`, { field: 'sku' });
+      throw new ConflictError(t('product.duplicateSku', { sku }), { field: 'sku' });
     }
   }
 }

@@ -1,5 +1,6 @@
 import { h } from '../lib/dom.js';
 import { isPhoto } from '../lib/image.js';
+import { t } from '../strings/index.js';
 
 const FALLBACK_EMOJI = '📦';
 
@@ -18,5 +19,5 @@ export function productImage(product, className = '') {
       h('img', { src: image, alt: product.name || '', loading: 'lazy', decoding: 'async' }),
     ]);
   }
-  return h('span', { className: classes, role: 'img', 'aria-label': product?.name || 'Producto', text: image });
+  return h('span', { className: classes, role: 'img', 'aria-label': product?.name || t('common.fallback.product'), text: image });
 }

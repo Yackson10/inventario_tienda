@@ -1,4 +1,5 @@
 import { APP_CONFIG } from '../../../config.js';
+import { t } from '../strings/index.js';
 
 const { locale, currency } = APP_CONFIG;
 
@@ -45,7 +46,7 @@ export function formatRelativeTime(iso, now = Date.now()) {
       return relativeFormatter.format(Math.round(seconds / unitSeconds), unit);
     }
   }
-  return 'justo ahora';
+  return t('common.time.justNow');
 }
 
 // ── Para formularios (pesos enteros ↔ centavos) ────────────────────────────
@@ -62,12 +63,12 @@ export const centsToInputValue = (cents) => String(Math.round(cents / 100));
 // ── Para decir en voz alta ─────────────────────────────────────────────────
 // El sintetizador lee mejor números sin separadores ni símbolos.
 
-export const spokenMoney = (cents) => `${Math.round(cents / 100)} pesos`;
+export const spokenMoney = (cents) => t('voice.money', { amount: Math.round(cents / 100) });
 
-export const spokenUnits = (count) => (count === 1 ? 'una unidad' : `${count} unidades`);
+export const spokenUnits = (count) => t('voice.units', { count });
 
 /** Nombre para decir en voz alta; si no tiene, se describe genéricamente. */
-export const spokenName = (product) => product?.name || 'este producto';
+export const spokenName = (product) => product?.name || t('voice.thisProduct');
 
 // ── Fechas ─────────────────────────────────────────────────────────────────
 

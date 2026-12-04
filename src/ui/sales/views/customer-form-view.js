@@ -2,6 +2,7 @@ import { productImage } from '../../shared/components/product-image.js';
 import { AVATAR_CATALOG } from '../../shared/data/avatar-catalog.js';
 import { $, cloneTemplate, h } from '../../shared/lib/dom.js';
 import { fileToThumbnail } from '../../shared/lib/image.js';
+import { t } from '../../shared/strings/index.js';
 import { completeCreditSale } from './credit-view.js';
 
 /**
@@ -10,7 +11,7 @@ import { completeCreditSale } from './credit-view.js';
  * Al guardar, si hay una venta en el carrito, se le fía de inmediato.
  */
 export class CustomerFormView {
-  say = 'Cliente nuevo. Toma una foto o elige un dibujo.';
+  say = t('voice.customerForm.intro');
   #ctx;
   #image = '';
   #name = '';
@@ -68,10 +69,10 @@ export class CustomerFormView {
     if (!file) return;
     try {
       this.#setImage(await fileToThumbnail(file));
-      this.#ctx.voice.say('Foto lista. Toca el chulo para guardar.');
+      this.#ctx.voice.say(t('voice.customerForm.photoReady'));
     } catch (error) {
       console.error(error);
-      this.#ctx.feedback.error({ text: 'No se pudo usar la foto', spoken: 'No se pudo usar la foto. Intenta otra vez.' });
+      this.#ctx.feedback.error({ text: t('sales.errors.photo'), spoken: t('voice.errors.photo') });
     }
   }
 
@@ -85,7 +86,7 @@ export class CustomerFormView {
         await completeCreditSale(this.#ctx, customer.id);
         return;
       }
-      feedback.success({ emoji: '✅', text: 'Cliente guardado', spoken: 'Cliente guardado' });
+      feedback.success({ emoji: '✅', text: t('sales.customerSaved') });
       router.replace('fiados');
     } catch (error) {
       this.#refreshConfirm();

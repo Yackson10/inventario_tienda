@@ -1,4 +1,5 @@
 import { InsufficientStockError, ValidationError } from './errors.js';
+import { domainText as t } from './messages.js';
 
 /**
  * @typedef {Object} Product
@@ -30,7 +31,7 @@ export function createProduct(input, { id, now }) {
   return buildProduct({
     id,
     ...normalizeDetails(input),
-    stock: toNonNegativeInteger(input.stock ?? 0, 'stock', 'El stock'),
+    stock: toNonNegativeInteger(input.stock ?? 0, 'stock', t('product.stockLabel')),
     createdAt: now,
     updatedAt: now,
   });
@@ -63,7 +64,7 @@ export function changeStock(product, delta, { now }) {
   const stock = product.stock + delta;
   if (stock < 0) {
     throw new InsufficientStockError(
-      `Stock insuficiente: hay ${product.stock} unidades y se intentaron retirar ${-delta}.`,
+      t('product.insufficientStock', { stock: product.stock, requested: -delta }),
       { field: 'quantity' },
     );
   }
@@ -82,30 +83,30 @@ function normalizeDetails(input) {
     name: String(input.name ?? '').trim(),
     image: String(input.image ?? '').trim(),
     category: String(input.category ?? '').trim(),
-    priceCents: toNonNegativeInteger(input.priceCents, 'priceCents', 'El precio'),
-    costCents: toNonNegativeInteger(input.costCents, 'costCents', 'El costo'),
-    minStock: toNonNegativeInteger(input.minStock ?? 0, 'minStock', 'El stock mínimo'),
+    priceCents: toNonNegativeInteger(input.priceCents, 'priceCents', t('product.priceLabel')),
+    costCents: toNonNegativeInteger(input.costCents, 'costCents', t('product.costLabel')),
+    minStock: toNonNegativeInteger(input.minStock ?? 0, 'minStock', t('product.minStockLabel')),
   };
 }
 
 function buildProduct(product) {
   if (product.sku && !SKU_PATTERN.test(product.sku)) {
     throw new ValidationError(
-      'El código debe tener entre 2 y 32 caracteres: letras, números o guiones.',
+      t('product.invalidSku'),
       { field: 'sku' },
     );
   }
   if (!product.name && !product.image) {
-    throw new ValidationError('Elige un dibujo, toma una foto o di el nombre.', { field: 'image' });
+    throw new ValidationError(t('product.imageOrName'), { field: 'image' });
   }
   if (product.image.length > MAX_IMAGE_LENGTH) {
-    throw new ValidationError('La foto es demasiado grande. Toma otra.', { field: 'image' });
+    throw new ValidationError(t('shared.photoTooLarge'), { field: 'image' });
   }
   if (product.name.length > MAX_NAME_LENGTH) {
-    throw new ValidationError(`El nombre admite máximo ${MAX_NAME_LENGTH} caracteres.`, { field: 'name' });
+    throw new ValidationError(t('product.nameTooLong', { max: MAX_NAME_LENGTH }), { field: 'name' });
   }
   if (product.category.length > MAX_CATEGORY_LENGTH) {
-    throw new ValidationError(`La categoría admite máximo ${MAX_CATEGORY_LENGTH} caracteres.`, { field: 'category' });
+    throw new ValidationError(t('product.categoryTooLong', { max: MAX_CATEGORY_LENGTH }), { field: 'category' });
   }
   return Object.freeze(product);
 }
@@ -113,7 +114,7 @@ function buildProduct(product) {
 function toNonNegativeInteger(value, field, label) {
   const number = Number(value);
   if (!Number.isInteger(number) || number < 0) {
-    throw new ValidationError(`${label} debe ser un número válido mayor o igual a 0.`, { field });
+    throw new ValidationError(t('product.nonNegativeInteger', { label }), { field });
   }
   return number;
 }

@@ -1,3 +1,5 @@
+import { applyQuery } from './query.js';
+
 /**
  * Repositorio en memoria. Útil para pruebas y prototipos.
  * Implementa el mismo contrato que LocalStorageRepository.
@@ -11,6 +13,11 @@ export class InMemoryRepository {
 
   async findAll() {
     return [...this.#items.values()];
+  }
+
+  /** @param {import('./query.js').FindQuery} [query] */
+  async find(query) {
+    return applyQuery([...this.#items.values()], query);
   }
 
   async findById(id) {

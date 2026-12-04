@@ -1,3 +1,5 @@
+import { applyQuery } from './query.js';
+
 /**
  * Repositorio genérico sobre Web Storage, conservado para pruebas y prototipos.
  * Las entidades se guardan como un objeto { [id]: entidad } bajo una sola clave.
@@ -20,6 +22,11 @@ export class LocalStorageRepository {
 
   async findAll() {
     return Object.values(this.#read());
+  }
+
+  /** @param {import('./query.js').FindQuery} [query] */
+  async find(query) {
+    return applyQuery(Object.values(this.#read()), query);
   }
 
   async findById(id) {

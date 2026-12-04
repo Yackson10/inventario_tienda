@@ -3,13 +3,14 @@ import { productImage } from '../../shared/components/product-image.js';
 import { debounce } from '../../shared/lib/debounce.js';
 import { $, h, icon } from '../../shared/lib/dom.js';
 import { formatMoney, formatNumber } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { stockBadge } from '../components/badges.js';
 
 const SEARCH_DEBOUNCE_MS = 150;
 
 /** Catálogo de productos con búsqueda, filtros y acciones por fila. */
 export class ProductsView {
-  title = 'Productos';
+  title = t('admin.views.products');
   #inventory;
   #actions;
   #filters;
@@ -63,7 +64,7 @@ export class ProductsView {
 
     this.#productsById = new Map(products.map((p) => [p.id, p]));
     this.#tableBody.replaceChildren(...products.map((product) => this.#row(product)));
-    this.#count.textContent = `${formatNumber(products.length)} ${products.length === 1 ? 'producto' : 'productos'}`;
+    this.#count.textContent = t('admin.count.products', { count: products.length, formatted: formatNumber(products.length) });
     this.#renderEmptyState(products.length === 0, this.#hasActiveFilters(filters));
   }
 
@@ -119,7 +120,7 @@ export class ProductsView {
   #syncCategoryOptions(categories) {
     const selected = this.#categorySelect.value;
     const options = categories.map((value) => h('option', { value, text: value }));
-    this.#categorySelect.replaceChildren(h('option', { value: '', text: 'Todas las categorías' }), ...options);
+    this.#categorySelect.replaceChildren(h('option', { value: '', text: t('admin.product.allCategories') }), ...options);
     this.#categorySelect.value = categories.includes(selected) ? selected : '';
   }
 
@@ -129,7 +130,7 @@ export class ProductsView {
   }
 
   #row(product) {
-    const label = product.name || 'Sin nombre';
+    const label = product.name || t('common.fallback.noName');
     return h('tr', { dataset: { id: product.id } }, [
       h('td', {}, [
         h('div', { className: 'product-cell' }, [
@@ -142,7 +143,7 @@ export class ProductsView {
       ]),
       h('td', {}, product.category
         ? h('span', { className: 'chip', text: product.category })
-        : h('span', { className: 'muted', text: '—' })),
+        : h('span', { className: 'muted', text: t('common.fallback.emptyCell') })),
       h('td', { className: 'num', text: formatMoney(product.priceCents) }),
       h('td', { className: 'num muted', text: formatMoney(product.costCents) }),
       h('td', { className: 'num' }, [
@@ -153,9 +154,9 @@ export class ProductsView {
       ]),
       h('td', { className: 'num', text: formatMoney(inventoryValueCents(product)) }),
       h('td', { className: 'actions' }, [
-        iconButton('move', 'arrow-left-right', `Registrar movimiento de ${label}`),
-        iconButton('edit', 'pencil', `Editar ${label}`),
-        iconButton('delete', 'trash', `Eliminar ${label}`, 'icon-btn--danger'),
+        iconButton('move', 'arrow-left-right', t('admin.actions.move', { name: label })),
+        iconButton('edit', 'pencil', t('admin.actions.edit', { name: label })),
+        iconButton('delete', 'trash', t('admin.actions.deleteNamed', { name: label }), 'icon-btn--danger'),
       ]),
     ]);
   }

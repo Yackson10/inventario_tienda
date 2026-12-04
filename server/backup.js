@@ -1,19 +1,29 @@
 import { mkdir, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { serverText as t } from './messages.js';
+import { BACKUP_FILE_PATTERN, backupDirectory } from './paths.js';
 
 const RETAINED_DAYS = 30;
+const DEFAULT_DELAY_MS = 10 * 60_000;
 
 export class BackupManager {
   #db;
   #directory;
+  #delayMs;
+  #timer = null;
   #lastSuccess = null;
   #lastError = null;
   #queue = Promise.resolve();
 
-  constructor(db, environment = process.env) {
-    this.#db = db;
-    const oneDrive = environment.OneDrive || environment.OneDriveCommercial || environment.OneDriveConsumer;
-    this.#directory = oneDrive ? path.join(oneDrive, 'App-inventario', 'backups') : null;
+  /**
+   * @param {{ database: import('node:sqlite').DatabaseSync }} store
+   * @param {NodeJS.ProcessEnv} [environment]
+   */
+  constructor(store, environment = process.env, { delayMs = DEFAULT_DELAY_MS } = {}) {
+    this.#db = store.database;
+    this.#delayMs = delayMs;
+    this.#directory = backupDirectory(environment);
+    if (!this.#directory) this.#lastError = t('backup.notConfigured');
   }
 
   get status() {
@@ -22,30 +32,60 @@ export class BackupManager {
       directory: this.#directory,
       lastSuccess: this.#lastSuccess,
       error: this.#lastError,
+      pending: this.#timer !== null,
     };
   }
 
-  dailySnapshot() {
+  get hasPendingChanges() {
+    return this.#timer !== null;
+  }
+
+  /** Copia inmediata (arranque, cuentas de usuario, cierre). */
+  snapshotNow() {
+    this.cancelScheduled();
     this.#queue = this.#queue.then(() => this.#createSnapshot(), () => this.#createSnapshot());
     return this.#queue;
   }
 
-  async #createSnapshot() {
-    if (!this.#directory) {
-      this.#lastError = 'OneDrive no está configurado en esta cuenta de Windows.';
-      return false;
-    }
+  /**
+   * Copia diferida: varias ventas seguidas producen una sola copia.
+   * Así vender no se vuelve lento cuando la base de datos crece.
+   */
+  scheduleSnapshot() {
+    if (this.#timer) return;
+    this.#timer = setTimeout(() => {
+      this.#timer = null;
+      this.snapshotNow();
+    }, this.#delayMs);
+    this.#timer.unref?.();
+  }
 
-    const date = new Date().toISOString().slice(0, 10);
-    const filename = `inventario-${date}.sqlite`;
+  cancelScheduled() {
+    if (!this.#timer) return;
+    clearTimeout(this.#timer);
+    this.#timer = null;
+  }
+
+  /**
+   * Copia completa y consistente de la base en `file` (para descargarla o guardarla en una USB).
+   * Funciona aunque OneDrive no esté configurado.
+   */
+  exportTo(file) {
+    this.#db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+  }
+
+  async #createSnapshot() {
+    if (!this.#directory) return false;
+
+    const filename = `inventario-${localDate()}.sqlite`;
     const destination = path.join(this.#directory, filename);
-    const temporary = path.join(this.#directory, `.inventario-${date}-${process.pid}.tmp`);
+    const temporary = path.join(this.#directory, `.${filename}-${process.pid}.tmp`);
     const previous = `${destination}.previous`;
 
     try {
       await mkdir(this.#directory, { recursive: true });
       await rm(temporary, { force: true });
-      this.#db.exec(`VACUUM INTO '${temporary.replace(/'/g, "''")}'`);
+      this.exportTo(temporary);
       await rm(previous, { force: true });
       try {
         await rename(destination, previous);
@@ -68,18 +108,26 @@ export class BackupManager {
       await this.#pruneOldSnapshots();
       return true;
     } catch (error) {
-      this.#lastError = `No se pudo guardar el respaldo en OneDrive: ${error.message}`;
+      this.#lastError = t('backup.failed', { message: error.message });
       await rm(temporary, { force: true }).catch(() => {});
       console.error(this.#lastError);
+      // Reintenta más tarde (por ejemplo, si OneDrive tenía el archivo bloqueado).
+      this.scheduleSnapshot();
       return false;
     }
   }
 
   async #pruneOldSnapshots() {
     const snapshots = (await readdir(this.#directory))
-      .filter((name) => /^inventario-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name))
+      .filter((name) => BACKUP_FILE_PATTERN.test(name))
       .sort()
       .reverse();
     await Promise.all(snapshots.slice(RETAINED_DAYS).map((name) => rm(path.join(this.#directory, name))));
   }
+}
+
+/** Fecha según la hora de la PC (no UTC), para que el respaldo de la noche quede en el día correcto. */
+export function localDate(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }

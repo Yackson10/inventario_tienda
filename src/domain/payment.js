@@ -1,4 +1,5 @@
 import { ValidationError } from './errors.js';
+import { domainText as t } from './messages.js';
 
 /**
  * Abono de un cliente a su deuda de fiados.
@@ -17,10 +18,10 @@ import { ValidationError } from './errors.js';
 export function createPayment({ customerId, amountCents }, { id, now, balanceCents }) {
   const amount = Number(amountCents);
   if (!Number.isInteger(amount) || amount <= 0) {
-    throw new ValidationError('El abono debe ser mayor que 0.', { field: 'amountCents' });
+    throw new ValidationError(t('payment.notPositive'), { field: 'amountCents' });
   }
   if (amount > balanceCents) {
-    throw new ValidationError('El abono es mayor que lo que debe el cliente.', { field: 'amountCents' });
+    throw new ValidationError(t('payment.exceedsDebt'), { field: 'amountCents' });
   }
   return Object.freeze({ id, customerId, amountCents: amount, createdAt: now });
 }

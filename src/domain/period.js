@@ -5,6 +5,8 @@
  * La semana empieza el lunes.
  */
 
+import { domainText as t } from './messages.js';
+
 export const PeriodKind = Object.freeze({
   DAY: 'day',
   WEEK: 'week',
@@ -36,7 +38,7 @@ export const BUCKET_UNIT = Object.freeze({
  */
 export function createPeriod(kind, reference = new Date()) {
   if (!Object.values(PeriodKind).includes(kind)) {
-    throw new TypeError(`Tipo de período desconocido: ${kind}`);
+    throw new TypeError(t('period.unknownKind', { kind }));
   }
   const start = startOf(kind, reference);
   const end = add(start, kind, 1);

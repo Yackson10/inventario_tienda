@@ -1,5 +1,6 @@
 import { AVATAR_CATALOG } from '../../shared/data/avatar-catalog.js';
 import { $ } from '../../shared/lib/dom.js';
+import { t } from '../../shared/strings/index.js';
 import { FormDialog } from './form-dialog.js';
 import { ImagePicker } from './image-picker.js';
 
@@ -25,7 +26,7 @@ export class CustomerDrawer extends FormDialog {
     this.#customerId = null;
     this.form.reset();
     this.#imagePicker.value = '';
-    this.#title.textContent = 'Nuevo cliente';
+    this.#title.textContent = t('admin.customer.drawerNewTitle');
     this.open();
     this.form.elements.namedItem('name').focus();
   }
@@ -35,7 +36,7 @@ export class CustomerDrawer extends FormDialog {
     this.#customerId = customer.id;
     this.form.reset();
     this.#imagePicker.value = customer.image;
-    this.#title.textContent = 'Editar cliente';
+    this.#title.textContent = t('admin.customer.drawerEditTitle');
     this.form.elements.namedItem('name').value = customer.name;
     this.form.elements.namedItem('phone').value = customer.phone;
     this.open();

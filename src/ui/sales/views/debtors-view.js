@@ -1,5 +1,6 @@
 import { $, cloneTemplate } from '../../shared/lib/dom.js';
 import { formatMoney, spokenMoney } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { customerCard } from '../components/customer-card.js';
 
 /** Fiados: quién debe y cuánto. Tocar un cliente abre su cuenta para abonar. */
@@ -29,8 +30,8 @@ export class DebtorsView {
     $('[data-role="empty"]', root).hidden = debtors.length > 0;
 
     this.say = debtors.length === 0
-      ? 'Nadie debe nada.'
-      : `Te deben ${spokenMoney(totals.outstandingCents)}. Toca un cliente para abonar.`;
+      ? t('voice.debtors.none')
+      : t('voice.debtors.intro', { total: spokenMoney(totals.outstandingCents) });
     return root;
   }
 }

@@ -2,11 +2,15 @@ import { MovementType } from '../../../domain/movement.js';
 import { productImage } from '../../shared/components/product-image.js';
 import { $, h } from '../../shared/lib/dom.js';
 import { formatDateTime, formatNumber, formatRelativeTime } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { movementBadge } from '../components/badges.js';
 
-/** Historial completo de entradas, salidas y ventas. */
+/** Máximo de filas en la tabla: con años de historia, dibujar todo haría lenta la página. */
+const MAX_ROWS = 500;
+
+/** Historial de entradas, salidas y ventas (lo más reciente primero). */
 export class MovementsView {
-  title = 'Movimientos';
+  title = t('admin.views.movements');
   #inventory;
   #filters;
   #tableBody;
@@ -30,10 +34,14 @@ export class MovementsView {
 
   async render() {
     const type = String(new FormData(this.#filters).get('type') ?? '');
-    const movements = await this.#inventory.listMovements({ type });
+    // Se pide uno de más solo para saber si hay registros más antiguos.
+    const found = await this.#inventory.listMovements({ type, limit: MAX_ROWS + 1 });
+    const movements = found.slice(0, MAX_ROWS);
 
     this.#tableBody.replaceChildren(...movements.map((movement) => this.#row(movement)));
-    this.#count.textContent = `${formatNumber(movements.length)} ${movements.length === 1 ? 'registro' : 'registros'}`;
+    this.#count.textContent = found.length > MAX_ROWS
+      ? t('admin.count.latestRecords', { formatted: formatNumber(MAX_ROWS) })
+      : t('admin.count.records', { count: movements.length, formatted: formatNumber(movements.length) });
     this.#emptyState.hidden = movements.length > 0;
   }
 
@@ -49,15 +57,15 @@ export class MovementsView {
       h('td', {}, product
         ? h('div', { className: 'product-cell' }, [
           productImage(product, 'product-image--xs'),
-          h('span', { className: 'cell-primary', text: product.name || 'Sin nombre' }),
+          h('span', { className: 'cell-primary', text: product.name || t('common.fallback.noName') }),
         ])
-        : h('span', { className: 'muted', text: 'Producto eliminado' })),
+        : h('span', { className: 'muted', text: t('common.fallback.deletedProduct') })),
       h('td', {}, movementBadge(movement)),
       h('td', {
         className: `num quantity quantity--${isEntry ? 'in' : 'out'}`,
         text: `${isEntry ? '+' : '−'}${formatNumber(movement.quantity)}`,
       }),
-      h('td', { className: 'muted', text: movement.reason || '—' }),
+      h('td', { className: 'muted', text: movement.reason || t('common.fallback.emptyCell') }),
     ]);
   }
 }

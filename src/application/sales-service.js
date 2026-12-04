@@ -1,10 +1,11 @@
 import { NotFoundError } from '../domain/errors.js';
+import { MovementReason, domainText as t } from '../domain/messages.js';
 import { MovementType, createMovement } from '../domain/movement.js';
 import { changeStock } from '../domain/product.js';
 import { PaymentMethod, createSale, isCreditSale } from '../domain/sale.js';
 
-export const SALE_MOVEMENT_REASON = 'Venta';
-export const CREDIT_SALE_MOVEMENT_REASON = 'Venta fiada';
+export const SALE_MOVEMENT_REASON = MovementReason.SALE;
+export const CREDIT_SALE_MOVEMENT_REASON = MovementReason.CREDIT_SALE;
 
 /**
  * Casos de uso de la caja: vender (de contado o fiado) y consultar lo vendido.
@@ -105,7 +106,7 @@ export class SalesService {
    */
   async getSummarySince(sinceIso) {
     if (typeof this.#sales.getSummarySince === 'function') return this.#sales.getSummarySince(sinceIso);
-    const sales = (await this.#sales.findAll()).filter((sale) => sale.createdAt >= sinceIso);
+    const sales = await this.#sales.find({ from: sinceIso });
     return {
       count: sales.length,
       totalCents: sales.reduce((sum, sale) => sum + sale.totalCents, 0),
@@ -114,13 +115,13 @@ export class SalesService {
 
   async #getProduct(id) {
     const product = await this.#products.findById(id);
-    if (!product) throw new NotFoundError('Un producto de la venta ya no existe.');
+    if (!product) throw new NotFoundError(t('sale.productGone'));
     return product;
   }
 
   async #assertCustomerExists(id) {
     if (!this.#customers || !(await this.#customers.findById(id))) {
-      throw new NotFoundError('El cliente no existe.');
+      throw new NotFoundError(t('customer.notFound'));
     }
   }
 }

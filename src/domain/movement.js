@@ -1,4 +1,5 @@
 import { ValidationError } from './errors.js';
+import { domainText as t } from './messages.js';
 
 /**
  * @typedef {'IN' | 'OUT'} MovementTypeValue
@@ -26,17 +27,17 @@ const MAX_REASON_LENGTH = 140;
  */
 export function createMovement({ productId, type, quantity, reason = '' }, { id, now }) {
   if (!Object.values(MovementType).includes(type)) {
-    throw new ValidationError('El tipo de movimiento no es válido.', { field: 'type' });
+    throw new ValidationError(t('movement.invalidType'), { field: 'type' });
   }
 
   const units = Number(quantity);
   if (!Number.isInteger(units) || units <= 0) {
-    throw new ValidationError('La cantidad debe ser un número entero mayor que 0.', { field: 'quantity' });
+    throw new ValidationError(t('movement.invalidQuantity'), { field: 'quantity' });
   }
 
   const normalizedReason = String(reason ?? '').trim();
   if (normalizedReason.length > MAX_REASON_LENGTH) {
-    throw new ValidationError(`El motivo admite máximo ${MAX_REASON_LENGTH} caracteres.`, { field: 'reason' });
+    throw new ValidationError(t('movement.reasonTooLong', { max: MAX_REASON_LENGTH }), { field: 'reason' });
   }
 
   return Object.freeze({

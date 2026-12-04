@@ -2,12 +2,13 @@ import { productImage } from '../../shared/components/product-image.js';
 import { debounce } from '../../shared/lib/debounce.js';
 import { $, h, icon } from '../../shared/lib/dom.js';
 import { formatMoney, formatNumber, formatRelativeTime } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 
 const SEARCH_DEBOUNCE_MS = 150;
 
 /** Fiados: clientes, cuánto debe cada uno y acciones (abonar, historial, editar, borrar). */
 export class CreditView {
-  title = 'Fiados';
+  title = t('admin.views.credit');
   #credit;
   #actions;
   #root;
@@ -82,7 +83,7 @@ export class CreditView {
   }
 
   #row(customer) {
-    const label = customer.name || 'Sin nombre';
+    const label = customer.name || t('common.fallback.noName');
     const owes = customer.balanceCents > 0;
 
     return h('tr', { dataset: { id: customer.id } }, [
@@ -97,18 +98,18 @@ export class CreditView {
       ]),
       h('td', { className: 'num' }, owes
         ? h('span', { className: 'debt', text: formatMoney(customer.balanceCents) })
-        : h('span', { className: 'badge badge--success', text: 'Al día' })),
-      h('td', { className: 'muted', text: customer.lastActivityAt ? formatRelativeTime(customer.lastActivityAt) : '—' }),
+        : h('span', { className: 'badge badge--success', text: t('admin.customer.upToDate') })),
+      h('td', { className: 'muted', text: customer.lastActivityAt ? formatRelativeTime(customer.lastActivityAt) : t('common.fallback.emptyCell') }),
       h('td', { className: 'actions' }, [
         owes && h('button', {
           type: 'button',
           className: 'btn btn--secondary btn--sm',
           dataset: { action: 'pay' },
-          'aria-label': `Registrar abono de ${label}`,
-        }, [icon('wallet'), 'Abonar']),
-        iconButton('history', 'receipt', `Historial de ${label}`),
-        iconButton('edit', 'pencil', `Editar ${label}`),
-        iconButton('delete', 'trash', `Eliminar ${label}`, 'icon-btn--danger'),
+          'aria-label': t('admin.actions.payNamed', { name: label }),
+        }, [icon('wallet'), t('admin.actions.pay')]),
+        iconButton('history', 'receipt', t('admin.actions.history', { name: label })),
+        iconButton('edit', 'pencil', t('admin.actions.edit', { name: label })),
+        iconButton('delete', 'trash', t('admin.actions.deleteNamed', { name: label }), 'icon-btn--danger'),
       ]),
     ]);
   }

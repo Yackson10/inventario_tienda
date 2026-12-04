@@ -1,6 +1,7 @@
 import { productImage } from '../../shared/components/product-image.js';
 import { $, cloneTemplate, h } from '../../shared/lib/dom.js';
 import { formatMoney, spokenMoney } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { MoneyCounter } from '../components/money-counter.js';
 
 /**
@@ -47,7 +48,7 @@ export class CheckoutView {
     $('[data-role="items"]', root).replaceChildren(...cart.lines.map(({ product, quantity }) =>
       h('span', { className: 'cart-chip' }, [
         productImage(product, 'product-image--sm'),
-        h('span', { className: 'cart-chip__count', text: `×${quantity}` }),
+        h('span', { className: 'cart-chip__count', text: t('sales.quantityBadge', { quantity }) }),
       ])));
     $('[data-role="total"]', root).textContent = formatMoney(this.#totalCents);
 
@@ -61,7 +62,7 @@ export class CheckoutView {
     this.#bindEvents(root);
     this.#update();
 
-    this.say = `Cobrar ${spokenMoney(this.#totalCents)}. Toca los billetes que te dieron, el chulo verde si pagaron exacto, o el cuaderno para fiar.`;
+    this.say = t('voice.checkout.intro', { total: spokenMoney(this.#totalCents) });
     return root;
   }
 
@@ -69,12 +70,12 @@ export class CheckoutView {
     const { voice, router } = this.#ctx;
 
     $('[data-role="total-button"]', root).addEventListener('click', () => {
-      voice.say(`Total ${spokenMoney(this.#totalCents)}`);
+      voice.say(t('voice.total', { total: spokenMoney(this.#totalCents) }));
     });
     $('[data-role="received-button"]', root).addEventListener('click', () => this.#announce());
     this.#elements.clearReceived.addEventListener('click', () => {
       this.#money.reset();
-      voice.say('Borrado');
+      voice.say(t('voice.cleared'));
     });
     this.#elements.change.addEventListener('click', () => this.#announce());
     $('[data-action="credit"]', root).addEventListener('click', () => router.navigate('fiar'));
@@ -103,9 +104,13 @@ export class CheckoutView {
     const received = this.#receivedCents;
     const difference = received - this.#totalCents;
 
-    if (received === 0) voice.say('No has puesto dinero');
-    else if (difference >= 0) voice.say(`Recibí ${spokenMoney(received)}. Vueltas ${spokenMoney(difference)}`);
-    else voice.say(`Recibí ${spokenMoney(received)}. Faltan ${spokenMoney(-difference)}`);
+    if (received === 0) {
+      voice.say(t('voice.noMoney'));
+    } else if (difference >= 0) {
+      voice.say(t('voice.checkout.change', { received: spokenMoney(received), change: spokenMoney(difference) }));
+    } else {
+      voice.say(t('voice.checkout.missing', { received: spokenMoney(received), missing: spokenMoney(-difference) }));
+    }
   }
 
   async #confirm() {
@@ -119,11 +124,11 @@ export class CheckoutView {
       feedback.success(sale.changeCents > 0
         ? {
           emoji: '💵',
-          text: `Vueltas ${formatMoney(sale.changeCents)}`,
-          spoken: `Venta lista. Entrega de vueltas ${spokenMoney(sale.changeCents)}`,
+          text: t('sales.checkout.change', { amount: formatMoney(sale.changeCents) }),
+          spoken: t('voice.checkout.doneWithChange', { change: spokenMoney(sale.changeCents) }),
           duration: 4000,
         }
-        : { emoji: '✅', text: '¡Vendido!', spoken: 'Venta lista' });
+        : { emoji: '✅', text: t('sales.checkout.sold'), spoken: t('voice.checkout.done') });
 
       await refreshHeader();
       router.replace('');

@@ -1,17 +1,11 @@
 /**
  * Búsqueda tolerante: ignora mayúsculas y tildes ("cafe" encuentra "Café").
  */
+import { normalizeText } from '../../../shared/strings.js';
+
+export { normalizeText };
 
 const STOP_WORDS = new Set(['un', 'una', 'unos', 'unas', 'el', 'la', 'los', 'las', 'de', 'del', 'me', 'dame', 'quiero', 'por', 'favor', 'y']);
-
-/** "Café Molido" → "cafe molido" */
-export function normalizeText(text) {
-  return String(text ?? '')
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
-}
 
 /**
  * Búsqueda escrita: el nombre contiene lo escrito ("arr" → "Arroz").

@@ -1,32 +1,27 @@
-import { BUCKET_UNIT, PeriodKind, createPeriod, shiftPeriod } from '../../../domain/period.js';
+import { APP_CONFIG } from '../../../config.js';
+import { PeriodKind, createPeriod, shiftPeriod } from '../../../domain/period.js';
 import { productImage } from '../../shared/components/product-image.js';
 import { $, h, icon } from '../../shared/lib/dom.js';
 import { formatCompactMoney, formatMoney, formatNumber } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { ColumnChart } from '../components/column-chart.js';
 import { downloadCsv, toCsv } from '../lib/csv.js';
 import {
-  BUCKET_NAME,
-  NO_PREVIOUS_LABEL,
-  PREVIOUS_LABEL,
   bucketLongLabel,
+  bucketName,
   bucketShortLabel,
   fileDate,
+  noPreviousLabel,
   periodLabel,
+  previousLabel,
 } from '../lib/period-labels.js';
 
-const FILE_KIND = Object.freeze({
-  [PeriodKind.DAY]: 'dia',
-  [PeriodKind.WEEK]: 'semana',
-  [PeriodKind.MONTH]: 'mes',
-  [PeriodKind.YEAR]: 'ano',
-});
-
-const percent = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 0 });
+const percent = new Intl.NumberFormat(APP_CONFIG.locale, { style: 'percent', maximumFractionDigits: 0 });
 const pesos = (cents) => Math.round(cents / 100);
 
 /** Reportes de ventas por día, semana, mes o año, con comparación y exportación. */
 export class ReportsView {
-  title = 'Reportes';
+  title = t('admin.views.reports');
   #reports;
   #root;
   #chart;
@@ -87,11 +82,11 @@ export class ReportsView {
     const margin = totals.revenueCents > 0 ? totals.profitCents / totals.revenueCents : null;
 
     set('revenue', formatMoney(totals.revenueCents));
-    set('creditPart', totals.creditCents > 0 ? `de eso, fiado: ${formatMoney(totals.creditCents)}` : '');
+    set('creditPart', totals.creditCents > 0 ? t('admin.reports.creditPart', { amount: formatMoney(totals.creditCents) }) : '');
     set('profit', formatMoney(totals.profitCents));
-    set('margin', margin === null ? 'sin ventas' : `margen ${percent.format(margin)}`);
+    set('margin', margin === null ? t('admin.reports.noSales') : t('admin.reports.margin', { percent: percent.format(margin) }));
     set('salesCount', formatNumber(totals.salesCount));
-    set('unitsSold', `${formatNumber(totals.unitsSold)} unidades vendidas`);
+    set('unitsSold', t('admin.count.unitsSold', { count: totals.unitsSold, formatted: formatNumber(totals.unitsSold) }));
     set('averageTicket', formatMoney(totals.averageTicketCents));
 
     $('[data-role="revenue-delta"]', this.#root)
@@ -99,13 +94,13 @@ export class ReportsView {
   }
 
   #renderChart({ buckets, period }) {
-    $('[data-role="chart-title"]', this.#root).textContent = `Ventas por ${BUCKET_NAME[BUCKET_UNIT[period.kind]]}`;
+    $('[data-role="chart-title"]', this.#root).textContent = t('admin.reports.chartTitle', { unit: bucketName(period.kind) });
     this.#chart.render(buckets.map((bucket) => ({
       label: bucketShortLabel(bucket, period.kind),
       longLabel: bucketLongLabel(bucket, period.kind),
       value: bucket.revenueCents,
       valueText: formatMoney(bucket.revenueCents),
-      detail: `${formatNumber(bucket.salesCount)} ${bucket.salesCount === 1 ? 'venta' : 'ventas'}`,
+      detail: t('admin.count.sales', { count: bucket.salesCount, formatted: formatNumber(bucket.salesCount) }),
     })), { formatTick: (cents) => formatCompactMoney(cents) });
   }
 
@@ -123,7 +118,7 @@ export class ReportsView {
       h('td', {}, [
         h('div', { className: 'product-cell' }, [
           productImage(row.product ?? { image: '❔' }, 'product-image--sm'),
-          h('span', { className: 'cell-primary', text: row.product?.name || 'Producto eliminado' }),
+          h('span', { className: 'cell-primary', text: row.product?.name || t('common.fallback.deletedProduct') }),
         ]),
       ]),
       h('td', { className: 'num', text: formatNumber(row.units) }),
@@ -138,35 +133,43 @@ export class ReportsView {
     const { period, totals, buckets, topProducts } = this.#report;
 
     const csv = toCsv([
-      ['Reporte de ventas', periodLabel(period)],
-      ['Total vendido (pesos)', pesos(totals.revenueCents)],
-      ['De eso, fiado (pesos)', pesos(totals.creditCents)],
-      ['Costo de lo vendido (pesos)', pesos(totals.costCents)],
-      ['Ganancia (pesos)', pesos(totals.profitCents)],
-      ['Número de ventas', totals.salesCount],
-      ['Ticket promedio (pesos)', pesos(totals.averageTicketCents)],
-      ['Unidades vendidas', totals.unitsSold],
+      [t('admin.reports.csv.title'), periodLabel(period)],
+      [t('admin.reports.csv.revenue'), pesos(totals.revenueCents)],
+      [t('admin.reports.csv.credit'), pesos(totals.creditCents)],
+      [t('admin.reports.csv.cost'), pesos(totals.costCents)],
+      [t('admin.reports.csv.profit'), pesos(totals.profitCents)],
+      [t('admin.reports.csv.salesCount'), totals.salesCount],
+      [t('admin.reports.csv.averageTicket'), pesos(totals.averageTicketCents)],
+      [t('admin.reports.csv.unitsSold'), totals.unitsSold],
       [],
-      [`Por ${BUCKET_NAME[BUCKET_UNIT[period.kind]]}`, 'Ventas', 'Total vendido (pesos)'],
+      [t('admin.reports.csv.byUnit', { unit: bucketName(period.kind) }), t('admin.reports.csv.sales'), t('admin.reports.csv.revenue')],
       ...buckets.map((b) => [bucketLongLabel(b, period.kind), b.salesCount, pesos(b.revenueCents)]),
       [],
-      ['Producto', 'Unidades', 'Vendido (pesos)', 'Ganancia (pesos)'],
-      ...topProducts.map((p) => [p.product?.name || 'Producto eliminado', p.units, pesos(p.revenueCents), pesos(p.profitCents)]),
+      [t('admin.reports.csv.product'), t('admin.reports.csv.units'), t('admin.reports.csv.sold'), t('admin.reports.csv.profit')],
+      ...topProducts.map((p) => [
+        p.product?.name || t('common.fallback.deletedProduct'),
+        p.units,
+        pesos(p.revenueCents),
+        pesos(p.profitCents),
+      ]),
     ]);
 
-    downloadCsv(`reporte-${FILE_KIND[period.kind]}-${fileDate(period.start)}.csv`, csv);
+    downloadCsv(t('admin.reports.fileName', {
+      kind: t(`admin.reports.fileKind.${period.kind}`),
+      date: fileDate(period.start),
+    }), csv);
   }
 }
 
 /** Variación frente al período anterior, con ícono + texto (nunca solo color). */
 function deltaBadge(current, previous, kind) {
   if (previous === 0) {
-    return h('span', { className: 'delta delta--neutral', text: NO_PREVIOUS_LABEL[kind] });
+    return h('span', { className: 'delta delta--neutral', text: noPreviousLabel(kind) });
   }
   const change = (current - previous) / previous;
   const variant = change > 0 ? 'up' : change < 0 ? 'down' : 'neutral';
   return h('span', { className: `delta delta--${variant}` }, [
     variant !== 'neutral' && icon(variant === 'up' ? 'trending-up' : 'trending-down'),
-    `${change > 0 ? '+' : ''}${percent.format(change)} ${PREVIOUS_LABEL[kind]}`,
+    t('admin.reports.vsPrevious', { change: `${change > 0 ? '+' : ''}${percent.format(change)}`, label: previousLabel(kind) }),
   ]);
 }

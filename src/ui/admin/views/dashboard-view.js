@@ -9,13 +9,14 @@ import {
   formatRelativeTime,
   startOfTodayIso,
 } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 
 const MAX_LOW_STOCK_ITEMS = 5;
 const MAX_CHART_ROWS = 6;
 
 /** Resumen: ventas del día, métricas, alertas de stock, valor por categoría y actividad. */
 export class DashboardView {
-  title = 'Panel';
+  title = t('admin.views.dashboard');
   #services;
   #onRestock;
   #root;
@@ -51,12 +52,12 @@ export class DashboardView {
   #renderStats(summary, salesToday, creditTotals) {
     const values = {
       salesToday: formatMoney(salesToday.totalCents),
-      salesCount: `${formatNumber(salesToday.count)} ${salesToday.count === 1 ? 'venta' : 'ventas'}`,
+      salesCount: t('admin.count.sales', { count: salesToday.count, formatted: formatNumber(salesToday.count) }),
       outstanding: formatMoney(creditTotals.outstandingCents),
-      debtorsCount: `${formatNumber(creditTotals.debtorsCount)} ${creditTotals.debtorsCount === 1 ? 'cliente' : 'clientes'}`,
+      debtorsCount: t('admin.count.customers', { count: creditTotals.debtorsCount, formatted: formatNumber(creditTotals.debtorsCount) }),
       inventoryValue: formatMoney(summary.inventoryValueCents),
       productCount: formatNumber(summary.productCount),
-      totalUnits: `${formatNumber(summary.totalUnits)} unidades`,
+      totalUnits: t('admin.count.units', { count: summary.totalUnits, formatted: formatNumber(summary.totalUnits) }),
       lowStockCount: formatNumber(summary.lowStockCount),
     };
     for (const [key, value] of Object.entries(values)) {
@@ -73,15 +74,15 @@ export class DashboardView {
       const restock = h('button', {
         type: 'button',
         className: 'btn btn--secondary btn--sm',
-        'aria-label': `Reponer ${product.name}`,
-      }, [icon('plus'), 'Reponer']);
+        'aria-label': t('admin.actions.restockNamed', { name: product.name }),
+      }, [icon('plus'), t('admin.actions.restock')]);
       restock.addEventListener('click', () => this.#onRestock(product));
 
       return h('li', { className: 'list-item' }, [
         productImage(product, 'product-image--sm'),
         h('div', { className: 'list-item__main' }, [
-          h('p', { className: 'list-item__title', text: product.name || 'Sin nombre' }),
-          h('p', { className: 'list-item__meta', text: `${formatNumber(product.stock)} de ${formatNumber(product.minStock)} mín.` }),
+          h('p', { className: 'list-item__title', text: product.name || t('common.fallback.noName') }),
+          h('p', { className: 'list-item__meta', text: t('admin.product.lowStockMeta', { stock: formatNumber(product.stock), min: formatNumber(product.minStock) }) }),
           h('div', { className: 'meter', role: 'presentation' }, [
             h('div', { className: 'meter__fill', style: { '--value': `${ratio * 100}%` } }),
           ]),
@@ -117,7 +118,7 @@ export class DashboardView {
     const list = $('[data-role="activity-list"]', this.#root);
     const items = movements.map((movement) => {
       const isEntry = movement.type === MovementType.IN;
-      const productName = movement.product?.name || 'Producto eliminado';
+      const productName = movement.product?.name || t('common.fallback.deletedProduct');
       return h('li', { className: 'activity' }, [
         h('span', { className: `activity__icon activity__icon--${isEntry ? 'in' : 'out'}` }, [
           icon(isEntry ? 'arrow-down-left' : 'arrow-up-right'),
@@ -127,7 +128,7 @@ export class DashboardView {
             h('strong', { text: `${isEntry ? '+' : '−'}${formatNumber(movement.quantity)}` }),
             ` ${productName}`,
           ]),
-          h('p', { className: 'activity__meta', text: movement.reason || (isEntry ? 'Entrada' : 'Salida') }),
+          h('p', { className: 'activity__meta', text: movement.reason || t(isEntry ? 'admin.movement.in' : 'admin.movement.out') }),
         ]),
         h('time', {
           className: 'activity__time',

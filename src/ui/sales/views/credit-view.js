@@ -1,6 +1,7 @@
 import { PaymentMethod } from '../../../domain/sale.js';
 import { $, cloneTemplate, h, icon } from '../../shared/lib/dom.js';
 import { formatMoney, spokenMoney } from '../../shared/lib/format.js';
+import { t } from '../../shared/strings/index.js';
 import { customerCard, spokenCustomer } from '../components/customer-card.js';
 
 /**
@@ -43,8 +44,8 @@ export class CreditView {
     this.#confirm.disabled = true;
 
     this.say = customers.length === 0
-      ? 'No hay clientes. Toca el más para crear uno.'
-      : `Fiar ${spokenMoney(cart.totalCents)}. ¿A quién? Toca el cliente.`;
+      ? t('voice.credit.noCustomers')
+      : t('voice.credit.intro', { total: spokenMoney(cart.totalCents) });
     return root;
   }
 
@@ -53,8 +54,8 @@ export class CreditView {
     for (const other of grid.querySelectorAll('.customer-card')) other.classList.toggle('is-selected', other === card);
     this.#confirm.disabled = false;
 
-    const debt = customer.balanceCents > 0 ? ` Ya debe ${spokenMoney(customer.balanceCents)}.` : '';
-    this.#ctx.voice.say(`${spokenCustomer(customer)}.${debt} Toca el chulo para fiar.`);
+    const debt = customer.balanceCents > 0 ? spokenMoney(customer.balanceCents) : '';
+    this.#ctx.voice.say(t('voice.credit.selected', { who: spokenCustomer(customer), debt }));
   }
 
   async #confirmCredit() {
@@ -79,8 +80,8 @@ export async function completeCreditSale(ctx, customerId) {
     const { customer } = await credit.getAccount(customerId);
     feedback.success({
       emoji: '📒',
-      text: `Debe ${formatMoney(customer.balanceCents)}`,
-      spoken: `Fiado a ${spokenCustomer(customer)}. Ahora debe ${spokenMoney(customer.balanceCents)}.`,
+      text: t('sales.owes', { amount: formatMoney(customer.balanceCents) }),
+      spoken: t('voice.credit.done', { who: spokenCustomer(customer), balance: spokenMoney(customer.balanceCents) }),
       duration: 3500,
       tone: 'credit',
     });
@@ -95,7 +96,7 @@ function newCustomerCard() {
   return h('a', {
     href: '#/fiar/nuevo',
     className: 'customer-card customer-card--new',
-    'aria-label': 'Cliente nuevo',
-    dataset: { say: 'Cliente nuevo' },
+    'aria-label': t('sales.newCustomer'),
+    dataset: { say: t('sales.newCustomer') },
   }, [h('span', { className: 'customer-card__add' }, [icon('plus')])]);
 }

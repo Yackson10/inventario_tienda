@@ -1,8 +1,10 @@
 import { h } from '../../shared/lib/dom.js';
+import { userMessage } from '../../shared/lib/errors.js';
 import { requestJson } from '../../../infrastructure/api-repository.js';
+import { t } from '../../shared/strings/index.js';
 
 export class UsersView {
-  title = 'Usuarios';
+  title = t('admin.views.users');
 
   #root;
   #createForm;
@@ -26,20 +28,20 @@ export class UsersView {
     this.#users = await requestJson('/api/users');
     this.#table.replaceChildren(...this.#users.map((user) => h('tr', {}, [
       h('td', { text: user.username }),
-      h('td', { text: user.active ? 'Activo' : 'Desactivado' }),
+      h('td', { text: t(user.active ? 'admin.users.active' : 'admin.users.inactive') }),
       h('td', {}, user.role === 'seller' ? h('button', {
         type: 'button',
         className: 'btn btn--secondary btn--sm',
         dataset: { action: 'toggle-user', userId: user.id, active: String(user.active) },
-        text: user.active ? 'Desactivar' : 'Activar',
-      }) : h('span', { text: 'Administrador' })),
+        text: t(user.active ? 'admin.users.deactivate' : 'admin.users.activate'),
+      }) : h('span', { text: t('admin.users.admin') })),
     ])));
 
     const passwordTargets = this.#users.filter((user) => user.active);
     const select = this.#passwordForm.elements.namedItem('userId');
     select.replaceChildren(...passwordTargets.map((user) => h('option', {
       value: user.id,
-      text: `${user.username}${user.role === 'admin' ? ' (administrador)' : ''}`,
+      text: user.role === 'admin' ? t('admin.users.adminSuffix', { username: user.username }) : user.username,
     })));
     this.#passwordForm.hidden = passwordTargets.length === 0;
   }
@@ -53,10 +55,10 @@ export class UsersView {
         body: { username: data.get('username'), password: data.get('password') },
       });
       this.#createForm.reset();
-      this.#showMessage('Se creó la cuenta de vendedor.');
+      this.#showMessage(t('admin.users.created'));
       await this.render();
     } catch (error) {
-      this.#showMessage(error.message, true);
+      this.#showMessage(userMessage(error), true);
     }
   }
 
@@ -73,10 +75,10 @@ export class UsersView {
         location.replace('/login.html');
         return;
       }
-      this.#showMessage('Se actualizó la contraseña.');
+      this.#showMessage(t('admin.users.passwordUpdated'));
       await this.render();
     } catch (error) {
-      this.#showMessage(error.message, true);
+      this.#showMessage(userMessage(error), true);
     }
   }
 
@@ -89,10 +91,10 @@ export class UsersView {
         method: 'PATCH',
         body: { active },
       });
-      this.#showMessage(active ? 'Se activó la cuenta.' : 'Se desactivó la cuenta.');
+      this.#showMessage(t(active ? 'admin.users.activated' : 'admin.users.deactivated'));
       await this.render();
     } catch (error) {
-      this.#showMessage(error.message, true);
+      this.#showMessage(userMessage(error), true);
     }
   }
 

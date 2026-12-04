@@ -1,6 +1,8 @@
 import { MovementType } from '../../domain/movement.js';
 import { $ } from '../shared/lib/dom.js';
+import { userMessage } from '../shared/lib/errors.js';
 import { formatMoney, formatNumber } from '../shared/lib/format.js';
+import { t } from '../shared/strings/index.js';
 import { HashRouter } from '../shared/router.js';
 import { AccountDialog } from './components/account-dialog.js';
 import { ConfirmDialog } from './components/confirm-dialog.js';
@@ -15,7 +17,8 @@ import { MovementsView } from './views/movements-view.js';
 import { ProductsView } from './views/products-view.js';
 import { ReportsView } from './views/reports-view.js';
 import { UsersView } from './views/users-view.js';
-import { requestJson } from '../../infrastructure/api-repository.js';
+import { requestFile, requestJson } from '../../infrastructure/api-repository.js';
+import { saveBlob } from '../shared/lib/download.js';
 
 /**
  * @typedef {Object} AdminServices
@@ -113,14 +116,28 @@ export class AdminApp {
     const status = $('[data-role="backup-status"]', this.#root);
     try {
       const backup = await requestJson('/api/backup/status');
-      status.textContent = !backup.configured
-        ? 'Respaldo OneDrive sin configurar'
-        : backup.error ? 'Error en respaldo OneDrive' : backup.lastSuccess ? 'Respaldo OneDrive activo' : 'Respaldo pendiente';
+      status.textContent = t(!backup.configured ? 'admin.backup.notConfigured'
+        : backup.error ? 'admin.backup.error'
+          : backup.lastSuccess ? 'admin.backup.active' : 'admin.backup.pending');
       status.dataset.variant = !backup.configured || backup.error ? 'error' : 'success';
-      status.title = backup.error || backup.directory || 'Se guarda una copia diaria en OneDrive.';
+      status.title = backup.error || backup.directory || t('admin.backup.hint');
     } catch (error) {
-      status.textContent = `No se pudo verificar el respaldo: ${error.message}`;
+      status.textContent = t('admin.backup.checkFailed', { message: userMessage(error) });
       status.dataset.variant = 'error';
+    }
+  }
+
+  /** Copia completa de los datos, para guardarla en una USB (además del respaldo de OneDrive). */
+  async #downloadBackup(button) {
+    button.disabled = true;
+    try {
+      const { blob, filename } = await requestFile('/api/backup/download');
+      saveBlob(filename, blob);
+      this.#toaster.success(t('admin.backup.downloaded', { filename }));
+    } catch (error) {
+      this.#toaster.error(userMessage(error, t('admin.backup.downloadFailed')));
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -141,7 +158,7 @@ export class AdminApp {
 
     const { title } = this.#views[route];
     $('[data-role="page-title"]', this.#root).textContent = title;
-    this.#root.title = `${title} · Administración`;
+    this.#root.title = t('admin.pageTitle', { title });
     // Desde cualquier sección se puede volver; el panel es el inicio.
     $('[data-action="back"]', this.#root).hidden = route === Route.DASHBOARD;
 
@@ -152,12 +169,12 @@ export class AdminApp {
     try {
       await this.#views[this.#router.current.name].render();
     } catch (error) {
-      console.error(error);
-      this.#toaster.error('No se pudieron cargar los datos.');
+      this.#toaster.error(userMessage(error, t('admin.errors.loadData')));
     }
   }
 
   #bindGlobalEvents() {
+    $('[data-action="download-backup"]', this.#root).addEventListener('click', (event) => this.#downloadBackup(event.currentTarget));
     $('[data-action="back"]', this.#root).addEventListener('click', () => this.#router.back());
 
     // Los enlaces internos pasan por el router para que "Volver" regrese a la sección anterior.
@@ -206,36 +223,36 @@ export class AdminApp {
       ? await inventory.addProduct(input)
       : await inventory.updateProduct(productId, input);
 
-    const label = product.name || 'El producto';
-    this.#toaster.success(isNew ? `«${label}» se agregó al inventario.` : `«${label}» se actualizó.`);
+    const name = product.name || t('admin.product.fallbackLabel');
+    this.#toaster.success(t(isNew ? 'admin.product.added' : 'admin.product.updated', { name }));
     await this.#refresh();
   }
 
   async #registerMovement(input) {
     const { product, movement } = await this.#services.inventory.registerMovement(input);
-    const verb = movement.type === MovementType.IN ? 'Entrada' : 'Salida';
-
-    this.#toaster.success(
-      `${verb} de ${formatNumber(movement.quantity)} · ${product.name}. Stock actual: ${formatNumber(product.stock)}.`,
-    );
+    this.#toaster.success(t('admin.movement.registered', {
+      kind: t(movement.type === MovementType.IN ? 'admin.movement.in' : 'admin.movement.out'),
+      quantity: formatNumber(movement.quantity),
+      product: product.name,
+      stock: formatNumber(product.stock),
+    }));
     await this.#refresh();
   }
 
   async #deleteProduct(product) {
-    const label = product.name || 'este producto';
+    const name = product.name || t('admin.product.fallbackThis');
     const confirmed = await this.#confirm.ask({
-      title: `¿Eliminar «${label}»?`,
-      message: 'El producto saldrá del catálogo y de la caja. Su historial de movimientos se conserva.',
-      confirmLabel: 'Eliminar',
+      title: t('admin.product.confirmDeleteTitle', { name }),
+      message: t('admin.product.confirmDeleteMessage'),
+      confirmLabel: t('admin.actions.delete'),
     });
     if (!confirmed) return;
 
     try {
       await this.#services.inventory.removeProduct(product.id);
-      this.#toaster.success(`«${label}» se eliminó.`);
+      this.#toaster.success(t('admin.product.deleted', { name }));
     } catch (error) {
-      console.error(error);
-      this.#toaster.error(error.message ?? 'No se pudo eliminar el producto.');
+      this.#toaster.error(userMessage(error, t('admin.errors.deleteProduct')));
     }
     await this.#refresh();
   }
@@ -248,16 +265,16 @@ export class AdminApp {
       ? await credit.addCustomer(input)
       : await credit.updateCustomer(customerId, input);
 
-    const label = customer.name || 'El cliente';
-    this.#toaster.success(customerId === null ? `«${label}» se agregó.` : `«${label}» se actualizó.`);
+    const name = customer.name || t('admin.customer.fallbackLabel');
+    this.#toaster.success(t(customerId === null ? 'admin.customer.added' : 'admin.customer.updated', { name }));
     await this.#refresh();
   }
 
   async #registerPayment(input) {
     const { balanceCents } = await this.#services.credit.registerPayment(input);
     this.#toaster.success(balanceCents === 0
-      ? 'Abono registrado. El cliente quedó al día.'
-      : `Abono registrado. Queda debiendo ${formatMoney(balanceCents)}.`);
+      ? t('admin.payment.settled')
+      : t('admin.payment.remaining', { amount: formatMoney(balanceCents) }));
     await this.#refresh();
   }
 
@@ -269,26 +286,24 @@ export class AdminApp {
       ]);
       this.#accountDialog.open(account, new Map(products.map((p) => [p.id, p])));
     } catch (error) {
-      console.error(error);
-      this.#toaster.error('No se pudo cargar el historial.');
+      this.#toaster.error(userMessage(error, t('admin.errors.loadHistory')));
     }
   }
 
   async #deleteCustomer(customer) {
-    const label = customer.name || 'este cliente';
+    const name = customer.name || t('admin.customer.fallbackThis');
     const confirmed = await this.#confirm.ask({
-      title: `¿Eliminar a «${label}»?`,
-      message: 'Solo se puede eliminar un cliente que no debe nada.',
-      confirmLabel: 'Eliminar',
+      title: t('admin.customer.confirmDeleteTitle', { name }),
+      message: t('admin.customer.confirmDeleteMessage'),
+      confirmLabel: t('admin.actions.delete'),
     });
     if (!confirmed) return;
 
     try {
       await this.#services.credit.removeCustomer(customer.id);
-      this.#toaster.success(`«${label}» se eliminó.`);
+      this.#toaster.success(t('admin.customer.deleted', { name }));
     } catch (error) {
-      console.error(error);
-      this.#toaster.error(error.message ?? 'No se pudo eliminar el cliente.');
+      this.#toaster.error(userMessage(error, t('admin.errors.deleteCustomer')));
     }
     await this.#refresh();
   }

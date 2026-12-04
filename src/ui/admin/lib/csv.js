@@ -3,6 +3,8 @@
  * separador ";" (la coma es el separador decimal) y BOM UTF-8 para las tildes.
  */
 
+import { saveBlob } from '../../shared/lib/download.js';
+
 const SEPARATOR = ';';
 const BOM = '﻿';
 
@@ -13,13 +15,7 @@ export function toCsv(rows) {
 
 /** Descarga un CSV en el navegador. */
 export function downloadCsv(filename, csv) {
-  const blob = new Blob([BOM, csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement('a'), { href: url, download: filename });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  saveBlob(filename, new Blob([BOM, csv], { type: 'text/csv;charset=utf-8' }));
 }
 
 function escapeCell(value) {

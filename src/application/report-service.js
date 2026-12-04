@@ -41,9 +41,13 @@ export class ReportService {
    * @returns {Promise<SalesReport>}
    */
   async getSalesReport(period) {
-    const [sales, products] = await Promise.all([this.#sales.findAll(), this.#products.findAll()]);
-    const productsById = new Map(products.map((p) => [p.id, p]));
     const previous = shiftPeriod(period, -1);
+    // Solo las ventas del período y del anterior (para comparar), no toda la historia.
+    const [sales, products] = await Promise.all([
+      this.#sales.find({ from: previous.start.toISOString(), to: period.end.toISOString() }),
+      this.#products.findAll(),
+    ]);
+    const productsById = new Map(products.map((p) => [p.id, p]));
 
     const current = sales.filter((sale) => isWithin(period, sale.createdAt));
     const before = sales.filter((sale) => isWithin(previous, sale.createdAt));

@@ -1,4 +1,5 @@
 import { $ } from '../../shared/lib/dom.js';
+import { t } from '../../shared/strings/index.js';
 
 /**
  * Reemplazo accesible de window.confirm(), basado en <dialog>.
@@ -28,7 +29,7 @@ export class ConfirmDialog {
    * @param {{ title: string, message: string, confirmLabel?: string }} options
    * @returns {Promise<boolean>}
    */
-  ask({ title, message, confirmLabel = 'Confirmar' }) {
+  ask({ title, message, confirmLabel = t('admin.actions.confirm') }) {
     this.#settle(false);
     this.#title.textContent = title;
     this.#message.textContent = message;

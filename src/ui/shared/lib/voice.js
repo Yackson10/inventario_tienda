@@ -1,4 +1,5 @@
 import { APP_CONFIG } from '../../../config.js';
+import { t } from '../strings/index.js';
 
 const STORAGE_KEY = APP_CONFIG.storageKeys.sound;
 const LANG = APP_CONFIG.speechLang;
@@ -51,7 +52,7 @@ export class Voice {
       });
       recognition.addEventListener('error', (event) => {
         if (event.error === 'no-speech' || event.error === 'aborted') resolve('');
-        else reject(new Error(`Reconocimiento de voz: ${event.error}`));
+        else reject(new Error(t('common.errors.speechRecognition', { error: event.error })));
       });
       recognition.addEventListener('end', () => resolve(transcript.trim()));
       recognition.start();
@@ -65,7 +66,7 @@ export class Voice {
     } catch {
       // Sin almacenamiento: la preferencia dura solo esta sesión.
     }
-    if (this.#enabled) this.say('Sonido encendido');
+    if (this.#enabled) this.say(t('voice.soundOn'));
     else this.#synth?.cancel();
     return this.#enabled;
   }

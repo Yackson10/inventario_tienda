@@ -165,6 +165,43 @@ describe('acceso local', () => {
     assert.equal(product.body.stock, 1);
   });
 
+  it('responde errores con mensajes claros, sin detalles técnicos', async () => {
+    const noSession = await request('/api/data/products');
+    assert.equal(noSession.response.status, 401);
+    assert.match(noSession.body.message, /sesión terminó/);
+
+    for (const body of [null, 42, ['lista']]) {
+      const invalid = await request('/api/pos/sales', { method: 'POST', body, cookie: adminCookie });
+      assert.equal(invalid.response.status, 400, JSON.stringify(body));
+      assert.match(invalid.body.message, /no son válidos/);
+    }
+
+    const sale = await request('/api/pos/sales', {
+      method: 'POST',
+      cookie: adminCookie,
+      body: { items: [{ productId: 'product-test', quantity: 999 }] },
+    });
+    assert.equal(sale.response.status, 400);
+    assert.equal(sale.body.name, 'InsufficientStockError');
+    assert.doesNotMatch(sale.body.message, /Error|undefined|\bat\b/);
+  });
+
+  it('solo el administrador descarga la copia de seguridad, y es una base válida', async () => {
+    const seller = await fetch(`${origin}/api/backup/download`, { headers: { Cookie: sellerCookie } });
+    assert.equal(seller.status, 403);
+
+    const admin = await fetch(`${origin}/api/backup/download`, { headers: { Cookie: adminCookie } });
+    assert.equal(admin.status, 200);
+    assert.match(admin.headers.get('content-disposition'), /inventario-copia-\d{4}-\d{2}-\d{2}\.sqlite/);
+    const header = Buffer.from(await admin.arrayBuffer()).subarray(0, 15).toString();
+    assert.equal(header, 'SQLite format 3');
+  });
+
+  it('nadie puede cerrar la aplicación sin la llave de control', async () => {
+    const result = await request('/api/system/shutdown', { method: 'POST', cookie: adminCookie, body: {} });
+    assert.equal(result.response.status, 403);
+  });
+
   async function post(url, body, cookie) {
     const result = await request(url, { method: 'POST', body, cookie });
     assert.equal(result.response.status < 400, true, result.body.message);

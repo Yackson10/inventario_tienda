@@ -1,5 +1,5 @@
 import { h } from '../../shared/lib/dom.js';
-import { formatMoney } from '../../shared/lib/format.js';
+import { formatMoney, spokenMoney } from '../../shared/lib/format.js';
 import { DENOMINATIONS } from '../data/denominations.js';
 
 /**
@@ -34,7 +34,7 @@ export class MoneyCounter {
     const button = h('button', {
       type: 'button',
       className: `money money--${kind} money--${pesos}`,
-      'aria-label': `${pesos} pesos`,
+      'aria-label': spokenMoney(cents),
       text: formatMoney(cents),
     });
     button.addEventListener('click', () => {

@@ -1,0 +1,81 @@
+/**
+ * Textos del servidor: respuestas de la API y mensajes de la consola.
+ */
+import { createTranslator, plural } from '../src/shared/strings.js';
+
+export const serverText = createTranslator({
+  console: {
+    salesUrl: 'Caja: {url}',
+    adminUrl: 'Administración: {url}',
+    database: 'Base de datos: {path}',
+    backups: 'Respaldos: {path}',
+    setupCode: 'Código inicial de configuración: {code}',
+    keepOpen: 'Esta ventana es la aplicación: no la cierres mientras uses la caja (puedes minimizarla).',
+    alreadyRunning: 'La aplicación ya está funcionando. Abriendo la caja en el navegador…',
+    browserFailed: 'No se pudo abrir el navegador automáticamente.',
+    savingBeforeExit: 'Guardando respaldo antes de cerrar…',
+    crashed: 'La aplicación se detuvo por un error inesperado:',
+  },
+  backup: {
+    notConfigured: 'OneDrive no está configurado en esta cuenta de Windows.',
+    failed: 'No se pudo guardar el respaldo en OneDrive: {message}',
+  },
+  restore: {
+    available: 'Respaldos disponibles (el más reciente primero):',
+    foundOnNewPc: 'Este PC todavía no tiene datos, pero se encontraron respaldos. Puedes recuperar tu inventario:',
+    summary: ({ products, sales, customers, lastSale }) => [
+      `${products} ${plural(products, 'producto', 'productos')}`,
+      `${sales} ${plural(sales, 'venta', 'ventas')}`,
+      `${customers} ${plural(customers, 'cliente', 'clientes')}`,
+      `última venta: ${lastSale}`,
+    ].join(' · '),
+    noSales: 'sin ventas',
+    choose: '\nEscribe el número del respaldo y presiona Enter (Enter solo = el 1, "n" = cancelar): ',
+    selected: 'Respaldo elegido: {file}',
+    willReplace: 'ATENCIÓN: los datos actuales de este PC se reemplazarán (antes se guarda una copia de ellos).',
+    confirm: '¿Restaurar este respaldo? Escribe S y presiona Enter: ',
+    cancelled: 'No se restauró nada.',
+    closingApp: 'Cerrando la aplicación para restaurar…',
+    cannotClose: 'La aplicación sigue abierta. Ciérrala con cerrar-inventario.cmd e intenta de nuevo.',
+    done: 'Listo: el inventario se restauró. Abre la aplicación con el ícono «Inventario y Caja».',
+    safetyCopy: 'Los datos que había antes se guardaron en: {file}',
+    failed: 'No se pudo restaurar: {message}',
+    noneFound: 'No se encontraron respaldos en {dir} ni en Descargas. Si tienes una copia en una USB, arrástrala sobre restaurar-respaldo.cmd.',
+    oneDriveMissing: 'OneDrive (no está configurado en esta cuenta de Windows)',
+    damaged: 'El archivo de respaldo está dañado. Elige otro (por ejemplo, el del día anterior).',
+    notABackup: 'Ese archivo no es un respaldo de Inventario y Caja.',
+    unreadable: 'No se pudo leer el archivo de respaldo ({message}).',
+  },
+  auth: {
+    setupDone: 'La configuración inicial ya se completó.',
+    invalidSetupCode: 'El código inicial no es válido.',
+    tooManyAttempts: 'Demasiados intentos. Espera un minuto.',
+    loginRequired: 'Tu sesión terminó. Vuelve a iniciar sesión.',
+    missingCredentials: 'Escribe usuario y contraseña.',
+    wrongCredentials: 'Usuario o contraseña incorrectos.',
+    adminOnly: 'Solo el administrador puede hacer eso. Pídele que entre con su cuenta.',
+  },
+  users: {
+    exists: 'Ese usuario ya existe.',
+    notFound: 'El usuario no existe.',
+    invalidUsername: 'El usuario debe tener entre 3 y 40 letras, números, puntos, guiones o guiones bajos.',
+    shortPassword: 'La contraseña debe tener al menos {min} caracteres.',
+    cannotDeactivateAdmin: 'La cuenta de administrador no se puede desactivar.',
+    cannotDeactivateSelf: 'No puedes desactivar tu propia cuenta.',
+  },
+  data: {
+    notFound: 'Esa acción no existe en la aplicación. Recarga la página.',
+    recordNotFound: 'Ese dato ya no existe; puede que alguien lo haya borrado. Recarga la página.',
+    invalidQuery: 'La búsqueda tiene fechas o filtros no válidos. Recarga la página e intenta de nuevo.',
+    idMismatch: 'Los datos no coinciden con lo que se quería guardar. Recarga la página e intenta de nuevo.',
+    forbiddenRead: 'Tu cuenta no tiene permiso para ver estos datos.',
+    forbiddenWrite: 'Tu cuenta no tiene permiso para cambiar este dato.',
+    forbiddenDelete: 'Tu cuenta no tiene permiso para borrar este dato.',
+  },
+  http: {
+    methodNotAllowed: 'Esa acción no está permitida. Recarga la página.',
+    internalError: 'La aplicación tuvo un problema inesperado. Intenta de nuevo; si sigue pasando, cierra y abre la aplicación.',
+    payloadTooLarge: 'Los datos son demasiado grandes (por ejemplo, una foto muy pesada). Usa una imagen más pequeña.',
+    invalidJson: 'Los datos enviados no son válidos. Recarga la página e intenta de nuevo.',
+  },
+}, { name: 'servidor' });

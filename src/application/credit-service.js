@@ -1,7 +1,8 @@
 import { createCustomer, updateCustomer } from '../domain/customer.js';
 import { ConflictError, NotFoundError } from '../domain/errors.js';
 import { computeBalance, createPayment } from '../domain/payment.js';
-import { isCreditSale } from '../domain/sale.js';
+import { domainText as t } from '../domain/messages.js';
+import { PaymentMethod } from '../domain/sale.js';
 
 /**
  * @typedef {import('../domain/customer.js').Customer & {
@@ -77,7 +78,7 @@ export class CreditService {
 
   async getCustomer(id) {
     const customer = await this.#customers.findById(id);
-    if (!customer) throw new NotFoundError('El cliente no existe.');
+    if (!customer) throw new NotFoundError(t('customer.notFound'));
     return customer;
   }
 
@@ -126,7 +127,7 @@ export class CreditService {
     const customer = await this.getCustomer(id);
     const { balanceCents } = (await this.#ledger()).summaryOf(id);
     if (balanceCents > 0) {
-      throw new ConflictError('No se puede borrar un cliente que todavía debe.');
+      throw new ConflictError(t('customer.cannotDeleteWithDebt'));
     }
     await this.#customers.delete(id);
     return customer;
@@ -152,8 +153,11 @@ export class CreditService {
 
   /** Agrupa ventas fiadas y abonos por cliente en una sola lectura. */
   async #ledger() {
-    const [sales, payments] = await Promise.all([this.#sales.findAll(), this.#payments.findAll()]);
-    const creditSales = sales.filter(isCreditSale);
+    // Solo las ventas fiadas: las de contado no afectan las deudas.
+    const [creditSales, payments] = await Promise.all([
+      this.#sales.find({ where: { paymentMethod: PaymentMethod.CREDIT } }),
+      this.#payments.findAll(),
+    ]);
     const group = (items) => Map.groupBy(items, (item) => item.customerId);
     const salesByCustomer = group(creditSales);
     const paymentsByCustomer = group(payments);
